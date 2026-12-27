@@ -22,7 +22,7 @@
       foil: "#E5C787",
       sub: "RAG, retrieval, grounding, evals & serving",
       desc: "From Python and SQL ingestion to hybrid BM25 + dense ranking, abstention gates, tool idempotency, inference cost math, and a multilingual policy-citing capstone.",
-      pdf: "previews/AI-Engineer-Preview.pdf",
+      pdf: "previews/AI-Engineer-Preview.pdf?v=2",
       art: "lissajous",
       keywords: "python sql rag llm embeddings rerank bm25 rrf evals prompt injection cost kv cache",
       syllabus: [
@@ -47,7 +47,7 @@
       foil: "#E5C787",
       sub: "Leakage, calibration, ranking & drift",
       desc: "End-to-end applied ML under real constraints: delayed chargeback labels, asymmetric cost thresholds, feature skew, Brier calibration, and fixed-capacity ranking.",
-      pdf: "previews/Machine-Learning-Engineer-Preview.pdf",
+      pdf: "previews/Machine-Learning-Engineer-Preview.pdf?v=2",
       art: "rose",
       keywords: "ml leakage calibration brier fraud ranking xgboost lightgbm drift feature store serving",
       syllabus: [
@@ -72,7 +72,7 @@
       foil: "#F2DEB3",
       sub: "Accessibility, React, browser & speed",
       desc: "Browser-first craft for slow mobile networks: race-safe search, keyboard focus traps, Core Web Vitals (LCP/CLS/INP), hydration, virtualization, and resilient forms.",
-      pdf: "previews/Frontend-Engineer-Preview.pdf",
+      pdf: "previews/Frontend-Engineer-Preview.pdf?v=2",
       art: "spiro",
       keywords: "html css javascript typescript react accessibility aria lcp cls inp web vitals cors xss",
       syllabus: [
@@ -97,7 +97,7 @@
       foil: "#E5C787",
       sub: "APIs, SQL, locking & reliability",
       desc: "Transactional services that hold steady under retries and spikes: idempotency keys, optimistic/pessimistic locking, outbox messaging, pool safety, and rate limits.",
-      pdf: "previews/Backend-Engineer-Preview.pdf",
+      pdf: "previews/Backend-Engineer-Preview.pdf?v=2",
       art: "interference",
       keywords: "api sql postgres transactions locks redis kafka idempotency outbox rate limit ssrf",
       syllabus: [
@@ -122,7 +122,7 @@
       foil: "#E8CA91",
       sub: "Contracts, auth, state & delivery",
       desc: "Connecting schema to interface without drift: shared Zod/OpenAPI contracts, rotating refresh sessions, optimistic conflict recovery, SSE/WebSockets, and Unicode safety.",
-      pdf: "previews/Full-Stack-Engineer-Preview.pdf",
+      pdf: "previews/Full-Stack-Engineer-Preview.pdf?v=2",
       art: "epitrochoid",
       keywords: "fullstack contracts zod openapi auth rbac optimistic updates sse websockets timezone",
       syllabus: [
@@ -147,7 +147,7 @@
       foil: "#F1D499",
       sub: "Experiments, causal logic & metrics",
       desc: "Separating true lift from mix shifts and noise: Simpson’s Paradox, power math, SRM checks, CUPED, DiD, cohort retention SQL, WAPE forecasting, and stakeholder clarity.",
-      pdf: "previews/Data-Scientist-Preview.pdf",
+      pdf: "previews/Data-Scientist-Preview.pdf?v=2",
       art: "polargrid",
       keywords: "sql statistics ab test power srm cuped causal simpson paradox forecasting uplift",
       syllabus: [
@@ -172,7 +172,7 @@
       foil: "#DFC287",
       sub: "Algorithms, OS, networks & scale",
       desc: "Deep computer-science foundations paired with clean systems design: hash maps, windows, graphs, DP, concurrency, paging, TCP/QUIC, consistent hashing, and storage engines.",
-      pdf: "previews/Software-Development-Engineer-Preview.pdf",
+      pdf: "previews/Software-Development-Engineer-Preview.pdf?v=2",
       art: "lattice",
       keywords: "dsa algorithms graphs dp trees heap trie os concurrency tcp http cap lsm btree",
       syllabus: [
@@ -197,7 +197,7 @@
       foil: "#E5C787",
       sub: "Pipelines, lakes, CDC & quality",
       desc: "Trustworthy data platforms at scale: idempotent backfills, SCD Type 2, watermarks, Spark skew salting, Parquet compaction, Debezium CDC, Iceberg ACID, and FinOps.",
-      pdf: "previews/Data-Engineer-Preview.pdf",
+      pdf: "previews/Data-Engineer-Preview.pdf?v=2",
       art: "waves",
       keywords: "etl spark sql airflow kafka cdc debezium iceberg parquet scd2 dbt wap",
       syllabus: [
@@ -222,7 +222,7 @@
       foil: "#EFD39B",
       sub: "Kubernetes, CI/CD, IaC & SRE",
       desc: "Calm production operations across clouds: CrashLoop triage, zero-downtime rollouts, Terraform locking, GitOps, OIDC CI, burn-rate SLO alerts, DR drills, and PgBouncer.",
-      pdf: "previews/DevOps-Engineer-Preview.pdf",
+      pdf: "previews/DevOps-Engineer-Preview.pdf?v=2",
       art: "orbits",
       keywords: "kubernetes docker terraform argocd cicd prometheus slo linux dns security dr",
       syllabus: [
@@ -247,7 +247,7 @@
       foil: "#E8CA8C",
       sub: "Playwright, contracts & reliability",
       desc: "Fast, trustworthy release gates without brittle sleeps: test pyramids, resilient locators, boundary analysis, parallel data isolation, k6 load testing, and flake quarantine.",
-      pdf: "previews/QA-Automation-Engineer-Preview.pdf",
+      pdf: "previews/QA-Automation-Engineer-Preview.pdf?v=2",
       art: "mesh",
       keywords: "playwright selenium testing api contract k6 accessibility flaky mutation localization",
       syllabus: [
@@ -760,7 +760,108 @@
 
   /* ==========================================================================
      PRACTICE MODE (Uses window.PRACTICE from practice.js)
+     150 original questions · local progress · hints · timed challenge · rail
      ========================================================================== */
+  var PROGRESS_KEY = "roundwise_practice_progress_v2";
+  var TIMER_SECONDS = 180;
+  var timerHandle = null;
+  state.revealHint = false;
+  state.timerLeft = TIMER_SECONDS;
+  state.timerRunning = false;
+  state.progress = loadProgress();
+
+  function loadProgress() {
+    try {
+      var raw = localStorage.getItem(PROGRESS_KEY);
+      var obj = raw ? JSON.parse(raw) : {};
+      return (obj && typeof obj === "object" && !Array.isArray(obj)) ? obj : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function persistProgress() {
+    try {
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(state.progress));
+    } catch (e) {}
+  }
+
+  function getRoleDone(roleName) {
+    var arr = state.progress[roleName];
+    return Array.isArray(arr) ? arr : [];
+  }
+
+  function isQuestionDone(roleName, title) {
+    return getRoleDone(roleName).indexOf(title) !== -1;
+  }
+
+  function toggleQuestionDone(roleName, title) {
+    if (!Array.isArray(state.progress[roleName])) {
+      state.progress[roleName] = [];
+    }
+    var arr = state.progress[roleName];
+    var idx = arr.indexOf(title);
+    if (idx === -1) arr.push(title);
+    else arr.splice(idx, 1);
+    persistProgress();
+    updateGlobalProgress();
+    renderPracticeSelectors();
+  }
+
+  function updateGlobalProgress() {
+    var totalAll = 0;
+    var doneAll = 0;
+    for (var i = 0; i < BOOKS.length; i++) {
+      var items = getPracticeBank(BOOKS[i].name);
+      totalAll += items.length;
+      var doneList = getRoleDone(BOOKS[i].name);
+      for (var j = 0; j < items.length; j++) {
+        if (doneList.indexOf(items[j].title) !== -1) doneAll++;
+      }
+    }
+    var pct = totalAll ? Math.round((doneAll / totalAll) * 100) : 0;
+    var textEl = document.getElementById("practiceGlobalText");
+    var barEl = document.getElementById("practiceGlobalBar");
+    var wrapEl = document.getElementById("practiceGlobalBarWrap");
+    if (textEl) textEl.textContent = doneAll + " / " + totalAll + " completed (" + pct + "%)";
+    if (barEl) barEl.style.width = pct + "%";
+    if (wrapEl) {
+      wrapEl.setAttribute("aria-valuemax", String(totalAll));
+      wrapEl.setAttribute("aria-valuenow", String(doneAll));
+    }
+  }
+
+  function formatTimer(sec) {
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return m + ":" + String(s).padStart(2, "0");
+  }
+
+  function stopTimer() {
+    if (timerHandle !== null) {
+      window.clearInterval(timerHandle);
+      timerHandle = null;
+    }
+    state.timerRunning = false;
+  }
+
+  function resetTimer() {
+    stopTimer();
+    state.timerLeft = TIMER_SECONDS;
+  }
+
+  function syncTimerDom() {
+    var bar = document.getElementById("practiceTimerBar");
+    var readout = document.getElementById("timerReadout");
+    var toggleBtn = document.getElementById("timerToggleBtn");
+    if (readout) readout.textContent = formatTimer(state.timerLeft);
+    if (bar) {
+      bar.classList.toggle("is-running", state.timerRunning);
+      bar.classList.toggle("is-urgent", state.timerLeft > 0 && state.timerLeft <= 30);
+    }
+    if (toggleBtn) toggleBtn.textContent = state.timerRunning ? "Pause" : (state.timerLeft === 0 ? "Done" : "Start");
+  }
+
   function getPracticeBank(roleName) {
     var src = window.PRACTICE;
     if (src && Array.isArray(src[roleName]) && src[roleName].length) {
@@ -774,11 +875,24 @@
     var list = document.getElementById("roleList");
 
     sel.innerHTML = BOOKS.map(function (b) {
-      return '<option value="' + escapeHtml(b.name) + '"' + (b.name === state.practiceRole ? " selected" : "") + '>' + escapeHtml(b.name) + '</option>';
+      var items = getPracticeBank(b.name);
+      var dCnt = 0;
+      var doneList = getRoleDone(b.name);
+      for (var k = 0; k < items.length; k++) {
+        if (doneList.indexOf(items[k].title) !== -1) dCnt++;
+      }
+      return '<option value="' + escapeHtml(b.name) + '"' + (b.name === state.practiceRole ? " selected" : "") + '>' + escapeHtml(b.name) + ' (' + dCnt + '/' + items.length + ')</option>';
     }).join("");
 
     list.innerHTML = BOOKS.map(function (b) {
-      var cnt = getPracticeBank(b.name).length;
+      var items = getPracticeBank(b.name);
+      var cnt = items.length;
+      var doneList = getRoleDone(b.name);
+      var dCnt = 0;
+      for (var k = 0; k < items.length; k++) {
+        if (doneList.indexOf(items[k].title) !== -1) dCnt++;
+      }
+      var allDone = cnt > 0 && dCnt === cnt;
       var active = b.name === state.practiceRole;
       return (
         '<button type="button" class="role-chip' + (active ? " is-active" : "") + '" data-practice-role="' + escapeHtml(b.name) + '">' +
@@ -786,7 +900,7 @@
             '<span class="role-swatch" style="background:' + b.cover + ';" aria-hidden="true"></span>' +
             '<span>' + escapeHtml(b.name) + '</span>' +
           '</span>' +
-          '<span class="role-chip-count">' + (cnt || "–") + '</span>' +
+          '<span class="role-chip-count' + (allDone ? " is-done" : "") + '">' + (cnt ? (dCnt + "/" + cnt) : "–") + '</span>' +
         '</button>'
       );
     }).join("");
@@ -797,14 +911,17 @@
         selectPracticeRole(e.currentTarget.getAttribute("data-practice-role"));
       });
     }
+    updateGlobalProgress();
   }
 
   function selectPracticeRole(roleName) {
     state.practiceRole = roleName;
     state.practiceIndex = 0;
+    state.revealHint = false;
     state.revealAnswer = false;
     state.revealFollow = false;
     state.revealReply = false;
+    resetTimer();
     renderPracticeSelectors();
     renderPracticeCard(true);
   }
@@ -827,6 +944,23 @@
     var idx = ((state.practiceIndex % items.length) + items.length) % items.length;
     state.practiceIndex = idx;
     var item = items[idx];
+    var doneList = getRoleDone(state.practiceRole);
+    var qDone = isQuestionDone(state.practiceRole, item.title);
+    var roleDoneCount = 0;
+    for (var d = 0; d < items.length; d++) {
+      if (doneList.indexOf(items[d].title) !== -1) roleDoneCount++;
+    }
+    var roleComplete = roleDoneCount === items.length;
+
+    var hintText = item.hint || "Clarify constraints first, walk through one concrete numeric or edge case, then explain the trade-off.";
+
+    var railHtml = '<div class="q-rail" role="tablist" aria-label="Jump to question">';
+    for (var r = 0; r < items.length; r++) {
+      var rDone = doneList.indexOf(items[r].title) !== -1;
+      var cls = "q-pill" + (r === idx ? " is-current" : "") + (rDone ? " is-done" : "");
+      railHtml += '<button type="button" class="' + cls + '" data-jump-q="' + r + '" role="tab" aria-selected="' + (r === idx) + '" aria-label="Question ' + (r + 1) + (rDone ? " completed" : "") + '">' + String(r + 1).padStart(2, "0") + '</button>';
+    }
+    railHtml += '</div>';
 
     var html =
       '<div class="practice-card-top">' +
@@ -834,16 +968,46 @@
           '<span class="role-swatch" style="background:' + book.cover + ';" aria-hidden="true"></span>' +
           escapeHtml(book.name) +
         '</span>' +
-        '<span class="practice-progress">Question ' + (idx + 1) + ' of ' + items.length + '</span>' +
+        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+          '<div class="practice-timer-bar' + (state.timerRunning ? " is-running" : "") + (state.timerLeft > 0 && state.timerLeft <= 30 ? " is-urgent" : "") + '" id="practiceTimerBar" aria-label="3 minute practice timer">' +
+            '<span class="timer-readout" id="timerReadout">' + formatTimer(state.timerLeft) + '</span>' +
+            '<button type="button" class="timer-btn" id="timerToggleBtn">' + (state.timerRunning ? "Pause" : "Start") + '</button>' +
+            '<button type="button" class="timer-btn is-ghost" id="timerResetBtn" aria-label="Reset timer">Reset</button>' +
+          '</div>' +
+          '<span class="practice-progress">' + (idx + 1) + ' / ' + items.length + '</span>' +
+        '</div>' +
       '</div>' +
+      railHtml;
+
+    if (roleComplete) {
+      var curBookIdx = BOOKS.findIndex(function (b) { return b.name === state.practiceRole; });
+      var nextBook = BOOKS[(curBookIdx + 1) % BOOKS.length];
+      html +=
+        '<div class="role-complete-banner">' +
+          '<span><strong>All ' + items.length + ' questions completed in ' + escapeHtml(book.name) + '!</strong> Solid work.</span>' +
+          '<button type="button" class="btn btn-ink btn-sm" id="nextRoleBtn">Try ' + escapeHtml(nextBook.name) + '</button>' +
+        '</div>';
+    }
+
+    html +=
       '<p class="practice-topic">' + escapeHtml(item.title || "Practice Case") + '</p>' +
       '<h3 class="practice-question">' + escapeHtml(item.question || "") + '</h3>' +
       '<div class="practice-controls">' +
         '<button type="button" class="btn btn-ink btn-sm" id="toggleAnswerBtn">' + (state.revealAnswer ? "Hide answer" : "Reveal answer") + '</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" id="toggleHintBtn">' + (state.revealHint ? "Hide hint" : "Hint") + '</button>' +
         (item.follow
-          ? '<button type="button" class="btn btn-outline btn-sm" id="toggleFollowBtn">' + (state.revealFollow ? "Hide follow-up" : "Show follow-up") + '</button>'
+          ? '<button type="button" class="btn btn-outline btn-sm" id="toggleFollowBtn">' + (state.revealFollow ? "Hide follow-up" : "Follow-up") + '</button>'
           : '') +
+        '<button type="button" class="btn btn-outline btn-sm' + (qDone ? " btn-done" : "") + '" id="toggleDoneBtn" aria-pressed="' + qDone + '">' + (qDone ? "Practiced ✓" : "Mark practiced") + '</button>' +
       '</div>';
+
+    if (state.revealHint) {
+      html +=
+        '<div class="practice-panel is-hint">' +
+          '<div class="practice-panel-label">Hint</div>' +
+          '<p>' + escapeHtml(hintText) + '</p>' +
+        '</div>';
+    }
 
     if (state.revealAnswer) {
       html +=
@@ -868,9 +1032,10 @@
 
     html +=
       '<div class="practice-footer-nav">' +
-        '<div style="display:flex;gap:8px;">' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
           '<button type="button" class="btn btn-outline btn-sm" id="prevQBtn">Previous</button>' +
           '<button type="button" class="btn btn-outline btn-sm" id="nextQBtn">Next question</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" id="randomQBtn">Shuffle</button>' +
         '</div>' +
         '<a class="btn btn-outline btn-sm" href="' + escapeHtml(book.pdf) + '" target="_blank" rel="noopener">Free 20-page PDF</a>' +
       '</div>';
@@ -883,10 +1048,66 @@
       card.classList.add("is-swapping");
     }
 
+    var jumpBtns = card.querySelectorAll("[data-jump-q]");
+    for (var j = 0; j < jumpBtns.length; j++) {
+      jumpBtns[j].addEventListener("click", function (e) {
+        state.practiceIndex = parseInt(e.currentTarget.getAttribute("data-jump-q"), 10) || 0;
+        state.revealHint = false;
+        state.revealAnswer = false;
+        state.revealFollow = false;
+        state.revealReply = false;
+        resetTimer();
+        renderPracticeCard(true);
+      });
+    }
+
+    document.getElementById("timerToggleBtn").addEventListener("click", function () {
+      if (state.timerRunning) {
+        stopTimer();
+        syncTimerDom();
+        return;
+      }
+      if (state.timerLeft <= 0) state.timerLeft = TIMER_SECONDS;
+      state.timerRunning = true;
+      syncTimerDom();
+      timerHandle = window.setInterval(function () {
+        if (state.timerLeft > 0) {
+          state.timerLeft--;
+          syncTimerDom();
+        } else {
+          stopTimer();
+          syncTimerDom();
+        }
+      }, 1000);
+    });
+
+    document.getElementById("timerResetBtn").addEventListener("click", function () {
+      resetTimer();
+      syncTimerDom();
+    });
+
+    document.getElementById("toggleHintBtn").addEventListener("click", function () {
+      state.revealHint = !state.revealHint;
+      renderPracticeCard();
+    });
+
     document.getElementById("toggleAnswerBtn").addEventListener("click", function () {
       state.revealAnswer = !state.revealAnswer;
       renderPracticeCard();
     });
+
+    document.getElementById("toggleDoneBtn").addEventListener("click", function () {
+      toggleQuestionDone(state.practiceRole, item.title);
+      renderPracticeCard();
+    });
+
+    var nrBtn = document.getElementById("nextRoleBtn");
+    if (nrBtn) {
+      nrBtn.addEventListener("click", function () {
+        var curBookIdx = BOOKS.findIndex(function (b) { return b.name === state.practiceRole; });
+        selectPracticeRole(BOOKS[(curBookIdx + 1) % BOOKS.length].name);
+      });
+    }
 
     var fBtn = document.getElementById("toggleFollowBtn");
     if (fBtn) {
@@ -907,17 +1128,37 @@
 
     document.getElementById("prevQBtn").addEventListener("click", function () {
       state.practiceIndex = (state.practiceIndex - 1 + items.length) % items.length;
+      state.revealHint = false;
       state.revealAnswer = false;
       state.revealFollow = false;
       state.revealReply = false;
+      resetTimer();
       renderPracticeCard(true);
     });
 
     document.getElementById("nextQBtn").addEventListener("click", function () {
       state.practiceIndex = (state.practiceIndex + 1) % items.length;
+      state.revealHint = false;
       state.revealAnswer = false;
       state.revealFollow = false;
       state.revealReply = false;
+      resetTimer();
+      renderPracticeCard(true);
+    });
+
+    document.getElementById("randomQBtn").addEventListener("click", function () {
+      var nextIdx = idx;
+      if (items.length > 1) {
+        while (nextIdx === idx) {
+          nextIdx = Math.floor(Math.random() * items.length);
+        }
+      }
+      state.practiceIndex = nextIdx;
+      state.revealHint = false;
+      state.revealAnswer = false;
+      state.revealFollow = false;
+      state.revealReply = false;
+      resetTimer();
       renderPracticeCard(true);
     });
   }
@@ -985,11 +1226,14 @@
       });
     }
 
-    // Try a question jump
-    document.getElementById("tryQuestionBtn").addEventListener("click", function () {
-      selectPracticeRole(BOOKS[state.featuredIndex].name);
-      document.getElementById("practice").scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
-    });
+    // Try a question jump (guarded for optional legacy button)
+    var tryBtn = document.getElementById("tryQuestionBtn");
+    if (tryBtn) {
+      tryBtn.addEventListener("click", function () {
+        selectPracticeRole(BOOKS[state.featuredIndex].name);
+        document.getElementById("practice").scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      });
+    }
 
     // Category filter pills
     var pills = document.querySelectorAll("#categoryFilters .filter-pill");

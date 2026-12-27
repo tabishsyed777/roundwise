@@ -29,7 +29,7 @@
    const a=e.target.closest('a[href*="-Preview.pdf"]:not([download])');
    if(!a||e.ctrlKey||e.metaKey||e.shiftKey||location.protocol==='file:')return;
    e.preventDefault();
-   const title=decodeURIComponent(a.href.split('/').pop()).replace('-Preview.pdf','').replace('Full-Stack','Full_Stack').replaceAll('-',' ').replace('_','-');
+   const title=decodeURIComponent(new URL(a.href).pathname.split('/').pop()).replace('-Preview.pdf','').replace('Full-Stack','Full_Stack').replaceAll('-',' ').replace('_','-');
    get('strong').textContent=title;get('.reader-top a').href=a.href;
    offer.hidden=true;const pay=links[title];get('.reader-offer a').hidden=!pay;
    if(pay)get('.reader-offer a').href=pay;

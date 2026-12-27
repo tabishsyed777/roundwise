@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Roundwise — Engineering Interview Handbooks</title>
   <meta name="description" content="Ten independent, worked engineering interview handbooks with free 20-page PDF previews and offline practice mode." />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2" />
 </head>
 <body>
 
@@ -25,8 +25,8 @@
       </a>
 
       <nav id="mainMenu" class="main-nav" aria-label="Primary">
+        <a href="#practice" class="nav-practice-link">Practice <span class="nav-badge">150</span></a>
         <a href="#handbooks">Handbooks</a>
-        <a href="#practice">Practice</a>
         <a href="#about">About</a>
       </nav>
 
@@ -58,21 +58,25 @@
             Practise real engineering decisions across ten roles. Work through each question, then see how to explain your answer.
           </p>
           <div class="hero-actions">
-            <a href="#handbooks" class="btn btn-ink">
-              Browse handbooks
+            <a href="#practice" class="btn btn-ink">
+              Start 150-question practice
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <line x1="5" y1="12" x2="19" y2="12"></line>
                 <polyline points="12 5 19 12 12 19"></polyline>
               </svg>
             </a>
-            <button type="button" class="btn btn-outline" id="tryQuestionBtn">
-              Try a question
-            </button>
+            <a href="#handbooks" class="btn btn-outline">
+              Browse handbooks
+            </a>
           </div>
+          <p class="hero-research-line">
+            <span class="research-dot" aria-hidden="true"></span>
+            <span>Tabish Syed drew on <strong>150+ interview reviews</strong> from multiple sources to create this series.</span>
+          </p>
           <div class="hero-meta-note" aria-label="Series details">
             <span><i></i>10 handbooks</span>
             <span><i></i>20 free pages each</span>
-            <span><i></i>85 questions</span>
+            <span><i></i>150 free questions</span>
           </div>
         </div>
 
@@ -106,7 +110,7 @@
             <h2 class="section-title" id="collectionHeading">The collection</h2>
           </div>
           <p class="section-note">
-            Choose your role to explore the syllabus, practise a question or read the first 20 pages for free.
+            Tabish Syed researched <strong>150+ interview reviews</strong> across multiple sources for these ten books. Choose a role to read the first 20 pages free.
           </p>
         </div>
 
@@ -136,17 +140,23 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <span class="mono-kicker">85 questions · 10 roles</span>
+            <span class="mono-kicker">Interactive Practice Arena · 150 free questions · 10 roles</span>
             <h2 class="section-title" id="practiceHeading">Practice a question</h2>
           </div>
-          <p class="section-note">
-            Say your answer aloud before revealing the solution. Then try the follow-up with one detail changed.
-          </p>
+          <div class="practice-global-progress" aria-live="polite">
+            <div class="pgp-top">
+              <span class="pgp-label">Your progress</span>
+              <span class="pgp-count" id="practiceGlobalText">0 / 150 completed</span>
+            </div>
+            <div class="pgp-track" role="progressbar" aria-valuemin="0" aria-valuemax="150" aria-valuenow="0" id="practiceGlobalBarWrap">
+              <span class="pgp-fill" id="practiceGlobalBar"></span>
+            </div>
+          </div>
         </div>
 
         <div class="practice-shell">
           <aside class="practice-sidebar" aria-label="Choose role for practice">
-            <label for="roleSelect" class="practice-label">Select handbook</label>
+            <label for="roleSelect" class="practice-label">Select role (15 questions each)</label>
             <select id="roleSelect" class="practice-select"></select>
             <div class="practice-role-list" id="roleList"></div>
           </aside>
@@ -168,6 +178,15 @@
           <p>
             Roundwise is an independent collection for engineering interviews. Each book gives you a chance to make a decision, explain it and see how your reasoning holds up when the situation changes.
           </p>
+
+          <div class="about-research-note" aria-label="Author background research">
+            <span class="arn-kicker">Author-reported research</span>
+            <p class="arn-quote">Tabish Syed consulted 150+ interview reviews from multiple sources while preparing the ten handbooks.</p>
+            <footer class="arn-foot">
+              The count covers the full series and comes from the author.
+            </footer>
+          </div>
+
           <div class="about-pillars">
             <div class="pillar">
               <h3>Worked examples</h3>
@@ -220,7 +239,7 @@
             <details class="faq-item">
               <summary>Can I buy the complete books?</summary>
               <div class="faq-body">
-                Each complete 100-page book costs $5 USD. Checkout through Dodo Payments is coming soon. The first 20 pages of every book and all 85 practice questions are free.
+                Each complete 100-page book costs $5 USD. Checkout through Dodo Payments is coming soon. The first 20 pages of every book and all 150 practice questions are free.
               </div>
             </details>
             <details class="faq-item">
@@ -267,7 +286,7 @@
   </dialog>
 
   <!-- Load practice data first as instructed -->
-  <script src="practice.js"></script>
-  <script src="app.js"></script><script src="reader.js"></script>
+  <script src="practice.js?v=2"></script>
+  <script src="app.js?v=2"></script><script src="reader.js?v=2"></script>
 </body>
 </html>

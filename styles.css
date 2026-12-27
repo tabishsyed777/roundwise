@@ -4,6 +4,36 @@
    Pure offline CSS · Zero external fonts or frameworks
    ========================================================================== */
 
+/* Self-hosted open-source variable fonts (SIL OFL 1.1 — licenses in fonts/) */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("fonts/plus-jakarta-sans-latin-wght-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url("fonts/dm-sans-latin-wght-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "DM Sans";
+  font-style: italic;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url("fonts/dm-sans-latin-wght-italic.woff2") format("woff2");
+}
+
 :root {
   --ivory: #FAF7F2;
   --ivory-deep: #F2ECE1;
@@ -20,8 +50,8 @@
   --rule: rgba(17, 24, 39, 0.13);
   --rule-strong: rgba(17, 24, 39, 0.26);
 
-  --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, Arial, sans-serif;
   --font-mono: "SF Mono", "JetBrains Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
   --max-w: 1220px;
@@ -2263,6 +2293,395 @@ dialog.editorial-dialog[open]:not(.is-closing)::backdrop {
   }
   .maker-signature {
     max-width: 100%;
+  }
+}
+
+/* ==========================================================================
+   V2 UPGRADE LAYER — Self-Hosted Plus Jakarta Sans + DM Sans Typography,
+   150+ Reviews Author Research Note & Standout Practice Arena
+   ========================================================================== */
+
+.brand-word {
+  font-family: "Plus Jakarta Sans", var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+.nav-practice-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: linear-gradient(125deg, #D13B27 0%, #E85D32 100%);
+  color: #FFFDF9;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+}
+
+/* Confident display tracking with Plus Jakarta Sans */
+.hero-title {
+  font-family: "Plus Jakarta Sans", var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.048em;
+  line-height: 0.98;
+}
+
+.hero-title em {
+  font-family: "Plus Jakarta Sans", var(--font-sans);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: -0.042em;
+  font-size: 1.09em;
+  line-height: 1.02;
+}
+
+.section-title {
+  font-family: "Plus Jakarta Sans", var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.036em;
+}
+
+.modal-title,
+.practice-question,
+.tile-title,
+.pillar h3,
+.faq-item summary {
+  font-family: "Plus Jakarta Sans", var(--font-sans);
+  letter-spacing: -0.025em;
+}
+
+.hb-title {
+  font-family: "Plus Jakarta Sans", var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+/* Hero Author-Reported 150+ Reviews Line */
+.hero-research-line {
+  margin: 18px 0 0 0;
+  max-width: 470px;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 13px;
+  border-radius: 8px;
+  background: rgba(255, 253, 249, 0.72);
+  border: 1px solid rgba(17, 24, 39, 0.11);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 12.8px;
+  line-height: 1.42;
+  color: var(--ink-soft);
+  text-align: left;
+}
+
+.hero-research-line strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.hero-research-line em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--vermilion-dark);
+  white-space: nowrap;
+}
+
+.research-dot {
+  width: 7px;
+  height: 7px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #D13B27, #E85D32);
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(209, 59, 39, 0.16);
+}
+
+/* About Author-Reported Research Callout */
+.about-research-note {
+  margin: 22px 0 0 0;
+  padding: 18px 20px;
+  border-radius: 8px;
+  border: 1px solid rgba(194, 65, 12, 0.22);
+  border-left: 4px solid #D13B27;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(255, 206, 174, 0.34) 0%, transparent 58%),
+    radial-gradient(circle at 100% 100%, rgba(210, 200, 248, 0.26) 0%, transparent 60%),
+    var(--paper);
+  box-shadow: 0 12px 28px -22px rgba(17, 24, 39, 0.28);
+}
+
+.arn-kicker {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #B42318;
+  margin-bottom: 6px;
+}
+
+.arn-quote {
+  margin: 0 !important;
+  font-family: "Plus Jakarta Sans", var(--font-sans);
+  font-size: 17.5px !important;
+  font-weight: 700;
+  line-height: 1.32 !important;
+  letter-spacing: -0.02em;
+  color: var(--ink) !important;
+}
+
+.arn-foot {
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--ink-muted);
+}
+
+.arn-foot strong {
+  color: var(--ink);
+}
+
+/* Standout Interactive Practice Arena */
+.practice-section {
+  background:
+    radial-gradient(62% 84% at 6% 14%, rgba(255, 200, 162, 0.38) 0%, transparent 60%),
+    radial-gradient(54% 76% at 54% 6%, rgba(216, 198, 248, 0.34) 0%, transparent 62%),
+    radial-gradient(58% 82% at 96% 88%, rgba(186, 222, 250, 0.36) 0%, transparent 64%),
+    var(--ivory-deep);
+}
+
+.practice-global-progress {
+  min-width: min(100%, 290px);
+  padding: 13px 16px;
+  border-radius: 10px;
+  background: rgba(255, 253, 249, 0.9);
+  border: 1px solid rgba(17, 24, 39, 0.12);
+  box-shadow: 0 12px 28px -22px rgba(17, 24, 39, 0.32);
+}
+
+.pgp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.pgp-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.pgp-count {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--vermilion-dark);
+}
+
+.pgp-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(17, 24, 39, 0.08);
+  overflow: hidden;
+}
+
+.pgp-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #D13B27 0%, #E85D32 52%, #6366F1 100%);
+  transition: width 0.45s var(--ease);
+}
+
+.practice-card {
+  border-radius: 12px;
+  border: 1px solid rgba(17, 24, 39, 0.14);
+  background: rgba(255, 253, 249, 0.96);
+  box-shadow: 0 24px 52px -30px rgba(17, 24, 39, 0.28);
+}
+
+.role-chip-count.is-done {
+  color: #047857;
+  font-weight: 700;
+}
+
+/* Timer & Top Challenge Controls */
+.practice-timer-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px 5px 10px;
+  border-radius: 999px;
+  background: var(--ivory);
+  border: 1px solid rgba(17, 24, 39, 0.14);
+}
+
+.timer-readout {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  min-width: 42px;
+  text-align: center;
+}
+
+.practice-timer-bar.is-running {
+  border-color: rgba(15, 118, 110, 0.45);
+  background: #ECFEFF;
+}
+
+.practice-timer-bar.is-urgent {
+  border-color: rgba(209, 59, 39, 0.55);
+  background: #FEF2F2;
+}
+
+.practice-timer-bar.is-urgent .timer-readout {
+  color: #B91C1C;
+}
+
+.timer-btn {
+  border: 0;
+  background: var(--ink);
+  color: var(--ivory);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.timer-btn:hover { opacity: 0.88; }
+.timer-btn.is-ghost {
+  background: transparent;
+  color: var(--ink-muted);
+  border: 1px solid rgba(17, 24, 39, 0.16);
+}
+
+/* Question Number Jump Rail (01–15) */
+.q-rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.q-pill {
+  min-width: 30px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 7px;
+  border: 1px solid rgba(17, 24, 39, 0.14);
+  background: var(--ivory);
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  transition: all 0.18s var(--ease);
+}
+
+.q-pill:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.q-pill.is-done {
+  background: #ECFDF5;
+  border-color: #10B981;
+  color: #065F46;
+}
+
+.q-pill.is-current {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #FFFDF9;
+  box-shadow: 0 4px 10px -4px rgba(17, 24, 39, 0.45);
+}
+
+.q-pill.is-current.is-done {
+  background: linear-gradient(135deg, #047857 0%, #0F766E 100%);
+  border-color: #047857;
+}
+
+/* Hint panel */
+.practice-panel.is-hint {
+  border-left-color: #D97706;
+  background: #FFFBEB;
+}
+.practice-panel.is-hint .practice-panel-label {
+  color: #92400E;
+}
+
+/* Complete button state */
+.btn-done {
+  background: #ECFDF5;
+  border-color: #10B981;
+  color: #065F46;
+}
+.btn-done:hover {
+  background: #D1FAE5;
+}
+
+/* Celebratory Role Complete Banner */
+.role-complete-banner {
+  margin-bottom: 18px;
+  padding: 13px 16px;
+  border-radius: 9px;
+  background: linear-gradient(120deg, rgba(236, 253, 245, 0.96) 0%, rgba(224, 242, 254, 0.92) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.38);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13.5px;
+  color: #064E3B;
+}
+
+.role-complete-banner strong {
+  color: #065F46;
+}
+
+@media (max-width: 980px) {
+  .hero-research-line {
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 550px) {
+  .practice-global-progress {
+    width: 100%;
+    min-width: 0;
+  }
+  .q-pill {
+    min-width: 26px;
+    height: 26px;
+    font-size: 10px;
+  }
+  .practice-card-top {
+    gap: 10px;
+  }
+  .hero-research-line {
+    font-size: 12px;
   }
 }
 

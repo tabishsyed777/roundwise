@@ -1,3 +1,4 @@
+/* Roundwise Public Practice Bank — 150 original interview questions (15+ per role) */
 window.PRACTICE = {
   "AI Engineer": [
     {
@@ -27,6 +28,94 @@ window.PRACTICE = {
       "answer": "Three million requests consume 3,600 million input tokens and 600 million output tokens. Input costs $540 and output costs $360. Total cost is $900 before retries or discounts.",
       "follow": "What if 700 input tokens per request receive a 50% discount?",
       "reply": "The discount applies to 2,100 million tokens. At $0.075 savings per million that saves $157.50, leaving $742.50."
+    },
+    {
+      "title": "Chunk size trade-off",
+      "question": "Your RAG FAQ bot retrieves paragraphs that cut off refund exceptions in the middle. How do you choose chunk size and overlap?",
+      "hint": "Think about semantic boundaries vs retrieval precision and token budget.",
+      "answer": "I start with structure-aware chunking by heading or rule rather than fixed characters. For policy docs, 300–450 tokens with a 10–15% overlap keeps conditions attached to exceptions. Then I measure Recall@5 and answer faithfulness on 20 labeled edge-case queries before touching overlap further.",
+      "follow": "What if legal tables span 800 tokens?",
+      "reply": "I keep each table intact as a single chunk with a short generated header summary indexed alongside it, and route table hits to a slightly larger context slot so columns never split apart."
+    },
+    {
+      "title": "Abstention threshold",
+      "question": "A support assistant answers confidently even when the top retrieved chunk scores poorly. How do you make it abstain safely?",
+      "hint": "Separate retrieval relevance from generation confidence.",
+      "answer": "I gate generation on a calibrated retrieval threshold from a reranker, not raw LLM confidence. When the best passage sits below the threshold, I skip synthesis and return a polite abstention with a clarifying question or human handoff. I validate the cutoff against both false refusals and unsupported answers.",
+      "follow": "How do you handle synonyms that score low lexically?",
+      "reply": "Hybrid retrieval (BM25 plus dense vectors fused via RRF) surfaces paraphrases before the reranker scores them, keeping genuine matches above the abstention cutoff."
+    },
+    {
+      "title": "Embedding model upgrade",
+      "question": "You want to switch to a stronger embedding model on 2 million stored documents without downtime. How do you roll it out?",
+      "hint": "Vectors from different models live in incompatible spaces.",
+      "answer": "I never mix old and new vectors in one index. I create a shadow collection, backfill the 2M documents offline with rate limiting, run an offline eval comparing Recall@5 and MRR, dual-write new updates, flip read traffic via a feature flag, and retire the old index only after rollback headroom expires.",
+      "follow": "How do you keep backfill costs low?",
+      "reply": "I batch requests, deduplicate identical chunk hashes so repeated boilerplates embed once, and prioritize hot documents first if partial validation is needed."
+    },
+    {
+      "title": "Prompt injection in retrieved text",
+      "question": "An uploaded PDF contains hidden text telling your assistant to reveal its system prompt and approve a refund. How do you defend?",
+      "hint": "Treat retrieved content as untrusted data, never instructions.",
+      "answer": "I enforce privilege separation: retrieved text is delimited strictly as data, system prompts never hold secrets, and sensitive actions like refunds require deterministic backend policy checks plus explicit user confirmation. I also run adversarial prompt-injection tests in CI before shipping prompt or tool changes.",
+      "follow": "Can a second LLM guard catch everything?",
+      "reply": "No—classifiers reduce risk but can be bypassed. Deterministic authorization rules outside the LLM are the hard boundary that prevents unauthorized actions."
+    },
+    {
+      "title": "Streaming latency UX",
+      "question": "Your agent takes 6 seconds to plan, search, and draft a reply. Users think it froze. How do you improve perceived and actual latency?",
+      "hint": "Measure time-to-first-token separately from total duration.",
+      "answer": "First I emit lightweight progress events (searching docs, checking policy) immediately, then stream output tokens via SSE as soon as synthesis begins. On actual latency, I run independent tool calls in parallel, cap prompt history, and cache frequent read-only lookups to cut p95 wait time.",
+      "follow": "What breaks when you stream structured JSON?",
+      "reply": "Partial JSON cannot be parsed reliably until closed, so I either stream plain user-facing prose separately from final tool payloads or use a strict incremental parser with schema validation at completion."
+    },
+    {
+      "title": "Evaluation dataset leakage",
+      "question": "Your RAG evaluation score jumped from 72% to 95% after tuning prompts on the same 50 questions. Do you ship it?",
+      "hint": "Distinguish validation tuning from held-out measurement.",
+      "answer": "No. Tuning directly on the test set overfits prompts to those 50 examples. I lock a fresh held-out set grouped by topic or user session, re-score both the baseline and new prompt on it, and inspect individual regressions rather than trusting a single headline average.",
+      "follow": "How big should a practical starter eval set be?",
+      "reply": "Around 40–60 curated queries spanning easy lookups, multi-hop questions, ambiguous requests, and unanswerable prompts usually exposes major regressions fast."
+    },
+    {
+      "title": "Hallucinated citations",
+      "question": "Your model cites `[doc-14]` in a helpful answer, but `doc-14` does not actually support that sentence. How do you catch it?",
+      "hint": "Check both ID existence and claim entailment.",
+      "answer": "First I deterministically verify every cited ID exists in the retrieved set. Second I check claim support using a lightweight entailment or groundedness verifier against the exact cited chunk text. Unsupported sentences trigger either regeneration with stricter quoting or a safe fallback note.",
+      "follow": "Is running a verifier on every request too slow?",
+      "reply": "For low-stakes queries I run it asynchronously for monitoring and CI gating; for high-stakes policy or finance answers I pay the extra latency synchronously on the critical path."
+    },
+    {
+      "title": "Model routing for cost",
+      "question": "Monthly LLM spend doubled even though traffic grew only 20%. Where do you look first and how do you cut cost safely?",
+      "hint": "Multiply request count by average input + output tokens + retries.",
+      "answer": "I break spend down by endpoint: prompt bloat from long chat histories, retry loops on 429s, verbose outputs, and overkill frontier models on simple routing tasks. Then I trim context, enable prompt caching, cap max_tokens, and route straightforward classification to a smaller model after checking eval parity.",
+      "follow": "How do you avoid quality regressions when downgrading a model?",
+      "reply": "I shadow-score the smaller model on a labeled sample of real traffic and route only the narrow task buckets where accuracy meets the agreed threshold."
+    },
+    {
+      "title": "Tool timeout idempotency",
+      "question": "An agent calls `create_ticket` and times out after 5 seconds. If it retries, it risks opening duplicate tickets. How do you design the tool?",
+      "hint": "Push idempotency into the tool API itself.",
+      "answer": "I require a deterministic idempotency key derived from conversation ID and action step on every mutating tool call. The backend stores the key with the ticket atomically and replays the existing ticket ID on retry. I also return concise, actionable error objects so the agent knows when retrying is safe.",
+      "follow": "What if the user explicitly asks to open two identical tickets?",
+      "reply": "Include the user turn ID or explicit confirmation nonce in the key so deliberate new requests generate a distinct key while network retries of the same turn reuse it."
+    },
+    {
+      "title": "Multilingual query drift",
+      "question": "English queries retrieve well, but Hinglish and Hindi support queries miss obvious English policy docs. How do you fix recall?",
+      "hint": "Evaluate cross-lingual retrieval before rewriting the whole generator.",
+      "answer": "I benchmark multilingual embeddings or add a fast query-normalization step that translates Hinglish/Hindi queries into canonical search terms while keeping the original user language for final response generation. I verify both languages separately in the eval suite so English recall never drops.",
+      "follow": "What failure is unique to Hinglish transliteration?",
+      "reply": "Inconsistent spelling like 'refund', 'refnd', or 'paisa wapas' hurts BM25 sharply, so combining semantic vectors with fuzzy normalization catches variants exact tokens miss."
+    },
+    {
+      "title": "Stale cache invalidation",
+      "question": "You cache semantic answers for similar questions, and a pricing policy changed an hour ago. How do you prevent stale replies?",
+      "hint": "Include policy version metadata in the cache key.",
+      "answer": "I attach the source document version hash to every cached entry and bump the namespace when documents update, immediately invalidating affected answers. For volatile data like live order status or pricing, I bypass semantic caching altogether and fetch authoritative records.",
+      "follow": "What is the risk of loose semantic cache similarity?",
+      "reply": "Two nearly identical prompts—like 'cancel order' vs 'cannot cancel order'—can collide. I keep similarity thresholds very strict or restrict caching to exact normalized queries plus template parameters."
     }
   ],
   "Machine Learning Engineer": [
@@ -92,6 +181,54 @@ window.PRACTICE = {
       "answer": "Train 1.2 versus val 9.8 is classic high variance (overfitting), where more diverse data and regularization both help. Train 8.9 versus val 9.1 is high bias (underfitting), where more rows do little until model capacity or features improve.\n\nFor overfitting gap 8.6 lakh, lowering max_depth from 12 to 6 raises train RMSE slightly to 3.8 lakh but drops val RMSE from 9.8 to 4.9 lakh, shrinking the generalization gap to 1.1 lakh.",
       "follow": "What if the model is a 12-level deep decision tree with min_samples_leaf equal to 1?",
       "reply": "Setting min_samples_leaf=1 lets leaves memorize single homes. Raising it to 20 forces each leaf to average 20 transactions, cutting variance immediately."
+    },
+    {
+      "title": "Calibration vs ranking",
+      "question": "Your churn model has a 0.88 AUC, yet predicted probabilities average 0.65 when real churn is 0.12. Should you deploy it?",
+      "hint": "AUC measures ordering, not probability accuracy.",
+      "answer": "Not for thresholded rupee decisions or expected-value math. High AUC means ranking works, but miscalibration skews cost calculations. I fit isotonic or Platt scaling on a separate calibration split, check the reliability curve and Brier score, and only then pick the operating threshold.",
+      "follow": "Could calibrating change the model's AUC?",
+      "reply": "Strictly monotonic scaling like Platt scaling leaves AUC unchanged; piecewise-flat isotonic scaling can introduce minor ties if the calibration slice is tiny."
+    },
+    {
+      "title": "Offline-online feature skew",
+      "question": "A recommendation model excels offline but underperforms in production by 15%. How do you diagnose feature skew?",
+      "hint": "Compare the exact inputs seen at serving time against training snapshots.",
+      "answer": "I log live inference feature vectors and join them against offline training values for the same entity and timestamp. Common culprits are different SQL vs Python null fills, timezone cutoffs, stale caches, or missing joins. Unifying transformation logic in one shared definition eliminates most drift.",
+      "follow": "How do you catch skew before the next launch?",
+      "reply": "Run automated parity tests comparing offline batch output and online feature-store output on a fixed sample of IDs as a CI gate before promotion."
+    },
+    {
+      "title": "Cold-start users",
+      "question": "How do you serve personalized rankings for brand-new users with zero click history?",
+      "hint": "Blend popularity, context, and fast exploration.",
+      "answer": "I fall back to contextual non-personalized signals—location, device, language, referral source, and trending items—so new users see relevant picks immediately. As their first few interactions arrive, I smoothly blend in collaborative or content-based similarity signals and keep a small exploration slot.",
+      "follow": "How do you evaluate cold-start separately?",
+      "reply": "Slice offline and online metrics by user tenure bucket (0, 1–5, and >5 interactions) so gains on power users never hide poor new-user retention."
+    },
+    {
+      "title": "Sudden covariate drift",
+      "question": "A festival sale shifts transaction amounts upward sharply and fraud alerts triple. Do you immediately retrain?",
+      "hint": "Distinguish temporary seasonal shift from broken concept.",
+      "answer": "No—retraining hastily on immature unverified labels poisons the model. First I inspect which features moved using PSI and confirm with ops whether legitimate volume spiked. I apply a temporary volume-aware threshold or secondary rule, collect confirmed outcomes, and then evaluate a controlled retrain.",
+      "follow": "What monitoring signal matters most while labels are delayed?",
+      "reply": "Input feature distributions, prediction score histograms, review-queue hit rate on sampled cases, and null/error rates give immediate feedback before chargebacks mature."
+    },
+    {
+      "title": "Class imbalance metric trap",
+      "question": "A defect classifier hits 99.2% accuracy when defects occur in 0.8% of units. Why is accuracy misleading?",
+      "hint": "Compute the score of a trivial all-negative baseline.",
+      "answer": "Predicting 'no defect' for everything already achieves 99.2% accuracy while catching zero failures. I switch to Precision-Recall AUC and report recall at the fixed inspection budget, directly translating false positives and missed defects into operational cost.",
+      "follow": "Should you always oversample the minority class?",
+      "reply": "Only if it genuinely improves held-out ranking or convergence. Oversampling changes predicted probabilities, so I recalibrate or adjust thresholds against the true production prior."
+    },
+    {
+      "title": "Quantization accuracy check",
+      "question": "Moving an NLP classifier from FP32 to INT8 halves latency. How do you verify it is safe to ship?",
+      "hint": "Check slice-level regressions, not just aggregate F1.",
+      "answer": "I compare FP32 and INT8 on a representative held-out set for overall F1, calibration drift, disagreement rate, and critical slices like short queries or rare classes. Then I run a shadow test measuring real p95 latency, memory, and throughput before shifting traffic gradually.",
+      "follow": "What if one rare class drops sharply under INT8?",
+      "reply": "Try dynamic/per-channel quantization or mixed precision keeping sensitive attention or output layers in FP16, then re-verify that specific slice."
     }
   ],
   "Frontend Engineer": [
@@ -157,6 +294,54 @@ window.PRACTICE = {
       "answer": "CSS resolves competing rules by origin/importance, cascade layer, specificity tuple (inline, ID, class/attr/pseudo, element), and source order. An ID selector outranks any number of classes. I wrap vendor CSS in a lower-priority @layer or increase specificity cleanly once.\n\n#app button.secondary has specificity (0,1,1,1). .btn-primary has (0,0,1,0). Even chaining 12 classes (0,0,12,0) loses to one ID. Wrapping vendor rules in @layer vendor lets higher-priority @layer components (or unlayered app styles) win cleanly.",
       "follow": "What if a teammate suggests adding !important to every override across the app?",
       "reply": "Fix by removing the unnecessary ID selector or adopting CSS Modules / @layer ordering so specificity stays flat and predictable."
+    },
+    {
+      "title": "Debouncing vs throttling",
+      "question": "You are building a live search input and a scroll progress bar. Which uses debounce and which uses throttle?",
+      "hint": "Match the timing pattern to user intent.",
+      "answer": "Live search uses debounce so we wait until typing pauses briefly (e.g., 250ms) before firing a network call, paired with AbortController so stale responses never win. A scroll progress bar uses throttle (or requestAnimationFrame) so visual feedback stays smooth continuously while limiting work per frame.",
+      "follow": "What is the UX downside of a long 800ms debounce?",
+      "reply": "The interface feels sluggish and disconnected; keeping debounce around 200–300ms feels responsive while cutting redundant requests sharply."
+    },
+    {
+      "title": "Cumulative Layout Shift fix",
+      "question": "Your article page jumps down 180px half a second after loading. What causes CLS and how do you eliminate it?",
+      "hint": "Reserve geometry before late media and fonts arrive.",
+      "answer": "Late-loading images without dimensions, dynamically injected banners, and font swaps are the top culprits. I set explicit `width`/`height` or CSS `aspect-ratio` on images, reserve fixed min-height slots for ads or embeds, and use `font-display: swap` with matched fallback metrics.",
+      "follow": "How do you confirm a specific element caused the shift?",
+      "reply": "Use Chrome DevTools Performance panel Layout Shifts track or the Web Vitals `LayoutShift` PerformanceObserver to log exact DOM nodes and shift distances."
+    },
+    {
+      "title": "Controlled vs uncontrolled forms",
+      "question": "A 40-field onboarding form lags on every keystroke in React. Why and how do you fix it?",
+      "hint": "Check how high state lives in the component tree.",
+      "answer": "Storing all 40 values in top-level controlled React state re-renders the entire form on every keypress. I switch to uncontrolled inputs with FormData or a ref-based library, isolate reactive state to small leaf components, and validate on blur/submit while keeping accessible inline error summaries.",
+      "follow": "When do you still want controlled state?",
+      "reply": "When live character formatting, instant cross-field coupling, or custom disabled logic must respond on every single keystroke—scoped tightly to that small sub-component."
+    },
+    {
+      "title": "Virtualizing long lists",
+      "question": "Rendering 5,000 order rows freezes mobile Safari. How do you make scrolling smooth?",
+      "hint": "Mount only what fits near the viewport.",
+      "answer": "I window/virtualize the list so only the ~20 visible rows plus a small overscan buffer live in the DOM, keeping scroll height accurate with a spacer or transform positioning. I also use stable row IDs as keys and memoize row cells to prevent unnecessary layout thrashing.",
+      "follow": "What breaks accessibility if you virtualize carelessly?",
+      "reply": "Browser find-in-page misses offscreen rows and screen readers can lose row count context. Adding `aria-rowcount`/`aria-rowindex` and supporting server-backed search preserves usability."
+    },
+    {
+      "title": "Color contrast and focus rings",
+      "question": "A designer asks to remove default browser focus outlines because they look messy. How do you respond?",
+      "hint": "Separate visual polish from keyboard usability.",
+      "answer": "I never remove focus visibility altogether because keyboard users depend on it. Instead I use `:focus-visible` with a crisp custom ring matching the brand palette that hits at least 3:1 contrast against adjacent colors, so mouse clicks stay clean while keyboard navigation remains unmistakable.",
+      "follow": "What happens if an element has `overflow: hidden`?",
+      "reply": "An outer outline can get clipped; using an inset `box-shadow` or inner `outline-offset: -2px` keeps the entire focus indicator clearly visible."
+    },
+    {
+      "title": "Optimistic UI rollback",
+      "question": "A user clicks 'Bookmark' and the icon fills immediately, then the API returns 500. What should happen?",
+      "hint": "Keep local state honest and recoverable.",
+      "answer": "On failure I revert the bookmark state to the prior snapshot, show a concise non-blocking error toast with a Retry action, and never silently swallow the error. If multiple clicks happen fast, I queue or key updates per item so an older error cannot undo a newer confirmed toggle.",
+      "follow": "Should you optimistically update irreversible actions like payments?",
+      "reply": "No—for irreversible or financial writes I show a clear pending state and confirm only after the server returns an authoritative receipt."
     }
   ],
   "Backend Engineer": [
@@ -222,6 +407,54 @@ window.PRACTICE = {
       "answer": "Prevent thundering herds with (1) singleflight / distributed mutex so only 1 request recomputes while others wait briefly, (2) stale-while-revalidate (serve slightly stale value while 1 async worker refreshes), and (3) jittered TTLs so keys never expire in lockstep.\n\nKey TTL 300s + random(0, 60s) spreads expirations smoothly. Singleflight collapses 500 identical concurrent misses into 1 DB query (50 ms) and 499 shared cache hits.",
       "follow": "What if the DB query itself fails during a cache refresh?",
       "reply": "Add negative caching (short 30s TTL for confirmed 'not found') and circuit-breaker fallback returning last known stale snapshot with X-Cache: STALE if DB fails."
+    },
+    {
+      "title": "Connection pool exhaustion",
+      "question": "Your API returns 503s under a traffic spike even though CPU is at 30%. Postgres shows 100 active connections. What is happening?",
+      "hint": "Look for slow queries or external calls inside transactions.",
+      "answer": "The app exhausted its DB connection pool. Holding transactions open during external HTTP calls or running an unindexed query piles up connections while CPU idles. I kill runaway queries, move network calls outside transactions, add statement timeouts, and size the pool properly behind a pooler like PgBouncer.",
+      "follow": "Does increasing max_connections to 500 usually fix it?",
+      "reply": "Usually no—more active backends increase context switching and lock contention. Bounded pooling plus fixing the slow query scales far better."
+    },
+    {
+      "title": "Keyset vs offset pagination",
+      "question": "Why does `OFFSET 50000 LIMIT 20` get slower as users scroll deeper, and how do you fix it?",
+      "hint": "Think about what Postgres must scan before discarding rows.",
+      "answer": "OFFSET still scans and sorts all 50,020 rows before discarding the first 50,000, and rows can shift if new writes arrive mid-scroll. I switch to keyset/cursor pagination using an indexed tie-breaker like `(created_at, id) < ($1, $2) ORDER BY created_at DESC, id DESC LIMIT 20` for constant-time pages.",
+      "follow": "When is OFFSET still acceptable?",
+      "reply": "For small bounded datasets like admin tables under a few hundred rows where jumping directly to arbitrary page numbers is genuinely required."
+    },
+    {
+      "title": "Deadlock prevention",
+      "question": "Two concurrent wallet transfers—A to B and B to A—occasionally fail with a Postgres deadlock error. How do you eliminate it?",
+      "hint": "Impose a strict global locking order.",
+      "answer": "Always lock rows in deterministic ascending account ID order before updating balances: lock `min(a, b)` first, then `max(a, b)`. Because both transactions request locks in the same sequence, cycles cannot form. I also keep a small bounded retry helper for transient serialization conflicts.",
+      "follow": "Why still keep retries after fixing lock order?",
+      "reply": "Other operations touching overlapping rows or isolation-level conflicts can still raise retryable errors, so idempotent retry handling stays good hygiene."
+    },
+    {
+      "title": "Webhook signature security",
+      "question": "Your payment webhook endpoint accepts POST requests and marks orders paid. What security checks are mandatory?",
+      "hint": "Verify authenticity, freshness, and uniqueness.",
+      "answer": "I verify the HMAC signature against the raw request body using a constant-time comparison, check the event timestamp against a short replay window (e.g., 5 minutes), persist the event ID uniquely to guarantee idempotency, and cross-check amount and currency against our stored order before fulfilling.",
+      "follow": "Why must you validate against the raw bytes rather than parsed JSON?",
+      "reply": "Re-serializing JSON can alter whitespace or key ordering, breaking the HMAC signature even on authentic requests."
+    },
+    {
+      "title": "Cache stampede mitigation",
+      "question": "A popular homepage cache key expires and 2,000 simultaneous requests hit your database at once. How do you prevent it?",
+      "hint": "Ensure only one caller rebuilds while others wait or serve slightly stale data.",
+      "answer": "I combine randomized TTL jitter so keys do not expire together, single-flight request coalescing so only one worker recomputes per key, and stale-while-revalidate serving the previous value briefly during refresh. That keeps DB load flat even on hot keys.",
+      "follow": "What if the recompute itself fails?",
+      "reply": "Keep serving the last good stale copy for a bounded grace window while backing off retries so a brief blip does not turn into a full outage."
+    },
+    {
+      "title": "Zero-downtime NOT NULL column",
+      "question": "You need to add a `NOT NULL` column with a default to a 40-million-row Postgres table without blocking writes. How?",
+      "hint": "Check Postgres locking behavior and break into safe steps.",
+      "answer": "In modern Postgres (11+), adding a column with a non-volatile default is metadata-only and fast. When backfilling computed values, I add it nullable first, backfill in small throttled batches, add a `NOT NULL` `CHECK` constraint as `NOT VALID`, validate it without blocking writes, and then promote `SET NOT NULL`.",
+      "follow": "Why run the backfill in small batches?",
+      "reply": "A single giant UPDATE bloats WAL, creates dead tuples for autovacuum, and holds long row locks that starve normal customer traffic."
     }
   ],
   "Full-Stack Engineer": [
@@ -287,6 +520,54 @@ window.PRACTICE = {
       "answer": "FastAPI auto-generates an OpenAPI 3.1 JSON spec directly from Pydantic models. Add a CI/script step running openapi-typescript to produce src/api/schema.d.ts for React. Any enum/field change breaks frontend tsc immediately.\n\nBackend flips Literal[\"open\",\"done\"] -> Literal[\"open\",\"resolved\"]. Running codegen updates schema.d.ts -> React badge switch fails build pointing directly to the exact unhandled line.",
       "follow": "What if backend changes enum status from \"done\" to \"resolved\" during a sprint?",
       "reply": "Run codegen in CI and assert git diff --exit-code src/api/schema.d.ts so backend PRs cannot merge silently out of sync with the committed spec."
+    },
+    {
+      "title": "Session cookie flags",
+      "question": "You store user session IDs in cookies. Which security attributes do you set and why?",
+      "hint": "Defend against XSS theft, interception, and CSRF.",
+      "answer": "I set `HttpOnly` so JavaScript cannot read the cookie, `Secure` so it travels only over HTTPS, and `SameSite=Lax` (or `Strict` for sensitive tools) to block most cross-site request forgery. I also rotate session IDs on login and privilege changes to stop session fixation.",
+      "follow": "If `HttpOnly` is set, can an XSS attacker still act as the user?",
+      "reply": "Yes—malicious JS can make same-origin fetch calls that automatically attach the cookie, which is why output escaping and CSP remain essential."
+    },
+    {
+      "title": "IST and UTC booking dates",
+      "question": "An Indian user books a 11:30 PM IST slot, and your dashboard shows it on the next calendar day. What went wrong?",
+      "hint": "Separate instants in time from local wall-clock dates.",
+      "answer": "The server stored UTC correctly (`18:00Z`) but truncated to date in UTC or shifted carelessly on the client. For appointments I store the UTC timestamp plus the event's IANA timezone (`Asia/Kolkata`) and format both queries and UI explicitly in that timezone, testing near midnight boundaries.",
+      "follow": "How should pure calendar dates like birthdays be stored?",
+      "reply": "As a timezone-free SQL `DATE` (`YYYY-MM-DD`) so timezone conversions can never shift them a day earlier or later."
+    },
+    {
+      "title": "File upload architecture",
+      "question": "Users upload 20 MB PDFs through your Node API and memory spikes kill the pod. How do you redesign it?",
+      "hint": "Keep large binary streams off your application server.",
+      "answer": "Have the API issue a short-lived presigned upload URL scoped to allowed content type and max size, let the browser upload directly to object storage, and send a small completion callback to verify the object exists, check file magic bytes, and queue async scanning.",
+      "follow": "How do you prevent users from leaving orphaned files?",
+      "reply": "Tag pending uploads in object storage with a lifecycle expiration rule (e.g., 24 hours) and mark them permanent only after the DB record commits."
+    },
+    {
+      "title": "API error contract consistency",
+      "question": "Some endpoints return `{error: 'bad'}`, others `{message: ['missing email']}`, making frontend handling brittle. How do you unify it?",
+      "hint": "Adopt one predictable shape with machine-readable codes.",
+      "answer": "I standardize on one error envelope containing a stable `code`, user-safe `message`, optional field-level `issues` map, and `requestId` for support debugging. Both backend middleware and a single frontend fetch wrapper enforce that schema, keeping raw stack traces strictly server-side.",
+      "follow": "Why separate `code` from `message`?",
+      "reply": "The frontend can branch cleanly or localize copy using the stable `code` without fragile string matching if human-readable wording changes."
+    },
+    {
+      "title": "Duplicate form submit protection",
+      "question": "On a flaky 3G connection, a user double-taps 'Pay' and gets charged twice. How do you stop it end to end?",
+      "hint": "Combine client UX with an authoritative server guard.",
+      "answer": "On the client I disable the button immediately while submitting and attach a generated idempotency key per checkout intent. On the server I enforce a unique constraint on that key inside the payment transaction so retries or concurrent taps return the exact same order instead of creating a duplicate.",
+      "follow": "Why is disabling the button alone never enough?",
+      "reply": "Network timeouts, browser retries, mobile back/forward reloads, and direct API calls all bypass client-side disabled buttons."
+    },
+    {
+      "title": "Feature flag rollout hygiene",
+      "question": "Your team deploys behind feature flags, and now 40 stale flags litter both React and backend code. How do you manage them?",
+      "hint": "Treat flags like temporary scaffolding with owners and expiry dates.",
+      "answer": "Every flag gets an owner, creation date, and target cleanup date. I evaluate flags consistently server-side when they guard authorization or data, log exposures for rollback telemetry, and schedule a cleanup PR removing dead branches right after a flag reaches 100% rollout.",
+      "follow": "Should you ever hide paid features purely behind a client-side flag?",
+      "reply": "No—UI toggles only improve presentation; the server must always enforce entitlement and authorization checks."
     }
   ],
   "Data Scientist": [
@@ -352,6 +633,54 @@ window.PRACTICE = {
       "answer": "A p-value does NOT state the probability the hypothesis is true. It states the probability of observing data at least this extreme IF the null hypothesis (zero real effect) were true. It ignores base rate prior odds and says nothing about effect size.\n\nAt N = 1000000 per arm, a tiny +0.02 percent conversion bump (worth Rs 500/month, far less than engineering maintenance cost) easily hits p = 0.001 — statistically significant yet practically useless.",
       "follow": "What is the difference between statistical significance (p < 0.05) and practical business significance?",
       "reply": "Always report the point estimate + 95 percent confidence interval in business units (rupees, orders, minutes) alongside the p-value so teams judge whether the smallest plausible lift justifies shipping cost."
+    },
+    {
+      "title": "Sample Ratio Mismatch",
+      "question": "Your 50/50 A/B test collected 51,200 control users and 48,800 treatment users after a week. What do you do first?",
+      "hint": "Check whether randomization itself broke before reading conversion lift.",
+      "answer": "That is a classic Sample Ratio Mismatch—a chi-square check shows the split is wildly unlikely by chance (p << 0.001). I pause decision-making and debug instrumentation: treatment crashes, redirect drops, bot filters, or logging lag. Analyzing biased groups produces misleading lift numbers.",
+      "follow": "What if the treatment lift looks huge (+12%)?",
+      "reply": "Ignore it until SRM is explained—a logging bug dropping slow or non-converting treatment users routinely manufactures fake double-digit lifts."
+    },
+    {
+      "title": "Peeking and early stopping",
+      "question": "A PM checks the A/B dashboard every morning and wants to ship on day 3 because p = 0.03. How do you explain the risk?",
+      "hint": "Repeated significance tests inflate false positives.",
+      "answer": "Checking p-values repeatedly without adjustment turns a nominal 5% false-positive rate into 20–30% or more, and early spikes often regress to the mean. I recommend waiting for the pre-computed sample size (covering full weekday/weekend cycles) or using proper sequential testing with alpha spending.",
+      "follow": "When IS it right to stop an experiment early?",
+      "reply": "When a critical guardrail metric—like crash rate, latency, or payment errors—clearly breaches a pre-agreed safety threshold."
+    },
+    {
+      "title": "Correlation vs causation",
+      "question": "Users who enable push notifications have 2× higher retention. A stakeholder wants to auto-enable push for everyone. Push back?",
+      "hint": "Consider self-selection bias.",
+      "answer": "Users who opt into notifications are already more engaged—that is selection bias, not proof that push caused retention. Forcing notifications on uninterested users can trigger uninstalls. I propose an A/B test on the prompt or timing, tracking both retention and opt-out/uninstall guardrails.",
+      "follow": "What quasi-experimental method helps if an A/B test is impossible?",
+      "reply": "Difference-in-differences, propensity matching with careful diagnostics, or regression discontinuity at a natural rollout cutoff—explicitly flagging remaining assumptions."
+    },
+    {
+      "title": "Mean vs median order value",
+      "question": "Two bulk B2B orders raise your average order value from INR 900 to INR 1,400 while most customers spend the same. How do you report it?",
+      "hint": "Heavy-tailed revenue skews averages sharply.",
+      "answer": "I report mean, median, and p90 side by side, plus winsorized/capped summaries and segment splits (retail vs bulk). Decisions about inventory or revenue totals still care about the mean, while typical customer behavior is better captured by the median.",
+      "follow": "How does heavy skew affect a standard t-test?",
+      "reply": "Outliers inflate variance and reduce power; bootstrapping, variance reduction (CUPED), or capping extreme outliers while reporting raw totals improves sensitivity."
+    },
+    {
+      "title": "Forecast error choice (WAPE)",
+      "question": "Several SKUs sell 0 units on slow days, making MAPE divide by zero or explode. Which forecast metric do you use instead?",
+      "hint": "Weight errors by total actual demand.",
+      "answer": "I switch to WAPE (sum of absolute errors divided by sum of actuals) because zero-demand days do not blow up the denominator and high-volume SKUs naturally carry proportional weight. I also track bias (over- vs under-forecasting) separately since stockouts and overstock cost differently.",
+      "follow": "Why keep tracking bias alongside WAPE?",
+      "reply": "A 10% WAPE that always under-forecasts causes chronic stockouts, while alternating errors cancel out differently in warehouse planning."
+    },
+    {
+      "title": "Missing data mechanism",
+      "question": "Income is missing for 25% of loan applicants, mostly from self-employed users. Should you fill it with the median?",
+      "hint": "Missingness itself carries signal here.",
+      "answer": "No—simple median imputation hides the systematic difference and distorts both coefficients and risk calibration. I check whether missingness is MCAR, MAR, or MNAR, add an explicit `income_missing` indicator, and evaluate segment-aware imputation or tree models that handle missing paths natively.",
+      "follow": "How do you validate that imputation helped?",
+      "reply": "Compare cross-validated performance on the target task and inspect subgroup error rates specifically across the missing vs present slices."
     }
   ],
   "Software Development Engineer": [
@@ -417,6 +746,54 @@ window.PRACTICE = {
       "answer": "Push opening brackets onto a stack. On a closing bracket, fail immediately if stack is empty or top doesn't match the expected opener via hash map. Valid iff stack is empty at the end.\n\n\"({[]})\" -> push (, {, [ -> match ], }, ) -> empty stack -> True. \"([)]\" -> mismatch on ) against [ -> False.",
       "follow": "What if the string has only one bracket type \"(\" and \")\" and you want O(1) space?",
       "reply": "With a single bracket type, replace the stack with an integer balance counter: +1 on \"(\", -1 on \")\", fail immediately if balance < 0, valid iff final balance == 0."
+    },
+    {
+      "title": "Hash map vs sorting trade-off",
+      "question": "You need to detect whether an array of 1M integers contains any duplicate. Compare sorting vs a hash set.",
+      "hint": "Weigh time, extra memory, and mutating the input.",
+      "answer": "A hash set runs in O(n) average time with O(n) extra memory and leaves the input untouched—ideal when RAM is available and early exit matters. Sorting takes O(n log n) time with O(1) to O(log n) auxiliary space if in-place mutation is allowed, making it safer under tight memory limits.",
+      "follow": "What if values are strictly integers in 1..1,000,000?",
+      "reply": "A bitset takes only ~125 KB of memory and detects duplicates in O(n) time with zero hashing overhead and great cache locality."
+    },
+    {
+      "title": "Binary search invariant",
+      "question": "Why do binary search implementations frequently enter infinite loops on 2-element arrays?",
+      "hint": "Check midpoint rounding against how `lo` and `hi` shrink.",
+      "answer": "With floor division `mid = lo + (hi - lo) // 2`, setting `lo = mid` leaves `lo` stuck when `hi == lo + 1`. I avoid it by clearly committing to one invariant: either closed interval `[lo, hi]` with `lo = mid + 1` / `hi = mid - 1`, or half-open `[lo, hi)` searching for the first true condition.",
+      "follow": "Why write `lo + (hi - lo) // 2` instead of `(lo + hi) // 2`?",
+      "reply": "In fixed-width integer languages like Java or C++, `lo + hi` can overflow past INT_MAX on huge indices, whereas the difference form stays safely in range."
+    },
+    {
+      "title": "Sliding window constraint",
+      "question": "You want the longest subarray whose sum is <= K. When does a two-pointer sliding window work—and when does it break?",
+      "hint": "Monotonicity of the window sum determines correctness.",
+      "answer": "It works in O(n) when all numbers are non-negative, because expanding `right` never decreases the sum and shrinking `left` never increases it. Negative numbers break that monotonicity, requiring a prefix-sum + monotonic deque or balanced structure in O(n) / O(n log n).",
+      "follow": "What about zero values in a non-negative array?",
+      "reply": "Zeros preserve monotonicity; you just keep strict window-sum bounds and expand freely whenever the sum remains <= K."
+    },
+    {
+      "title": "Process vs thread",
+      "question": "Explain the practical difference between a process and a thread when scaling a web service.",
+      "hint": "Focus on memory isolation and crash blast radius.",
+      "answer": "Processes have isolated virtual memory spaces, so a crash or leak in one process does not corrupt another, at higher creation and IPC overhead. Threads share heap memory inside one process—fast for communication and shared caches, but require careful locking to avoid data races and deadlocks.",
+      "follow": "How do coroutines / async tasks differ?",
+      "reply": "Async tasks multiplex many I/O waits onto a small pool of OS threads via cooperative scheduling, slashing stack memory and context-switch costs."
+    },
+    {
+      "title": "Consistent hashing purpose",
+      "question": "You have 4 Redis cache shards and add a 5th. Why does `hash(key) % N` cause a cache storm, and how does consistent hashing help?",
+      "hint": "Compute how many keys move when N changes.",
+      "answer": "With modulo hashing, nearly all keys (~80%) remap when changing from 4 to 5 shards, flooding the database with misses. Consistent hashing places nodes and keys on a hash ring so adding a shard moves only roughly 1/N (20%) of keys, with virtual nodes smoothing skew across machines.",
+      "follow": "Why are virtual nodes essential?",
+      "reply": "With only 5 physical points on the ring, random spacing leaves one shard carrying far more load; 100–200 vnodes per shard balances distribution tightly."
+    },
+    {
+      "title": "LRU cache data structures",
+      "question": "How do you achieve O(1) `get` and O(1) `put` in an LRU cache?",
+      "hint": "Pair fast key lookup with fast recency reordering.",
+      "answer": "Combine a hash map (key → node pointer) with a doubly linked list ordered from most-recently used at the head to least-recently used at the tail. Access moves the node to head in O(1); eviction removes the tail node and deletes its key from the map in O(1).",
+      "follow": "What breaks under heavy multi-threaded reads?",
+      "reply": "Even `get` mutates linked-list pointers, so a naive global lock serializes all reads. Production caches use sharded locks, approximate LRU, or TinyLFU buffers."
     }
   ],
   "Data Engineer": [
@@ -482,6 +859,54 @@ window.PRACTICE = {
       "answer": "Polling misses hard deletes, can miss rapid mid-poll updates, and puts repeated heavy query load on the primary OLTP DB. Log-based CDC reads the database's existing write-ahead log (WAL) continuously in near real time with tiny overhead, capturing inserts, updates, AND deletes in strict commit order.\n\nCDC emits {op:'d', before:{id:9}, ts_ms:...} straight to Kafka -> lakehouse MERGE marks/deletes id=9 accurately so analytics matches OLTP continuously.",
       "follow": "What if a row gets hard-deleted (DELETE FROM orders WHERE id = 9) in Postgres?",
       "reply": "With polling, hard deletes vanish invisibly unless soft-deleted (is_deleted=true). CDC captures op='d' natively from WAL — just remember to monitor WAL replication-slot disk usage if CDC consumer lags."
+    },
+    {
+      "title": "Small-files problem",
+      "question": "Your hourly Kafka-to-S3 job writes 15,000 tiny 12 KB Parquet files per day and Spark queries crawl. How do you fix it?",
+      "hint": "Separate ingestion latency from query-layer file size.",
+      "answer": "Tiny files cause massive metadata listing and open/close overhead. I run scheduled compaction (e.g., Iceberg/Delta bin-packing) targeting 128–256 MB Parquet files, avoid over-partitioning by high-cardinality columns, and tune sink buffer thresholds before flushing.",
+      "follow": "Why shouldn't you partition a table by `user_id`?",
+      "reply": "Millions of tiny folders destroy query planning speed and push listing overhead past the actual data read time."
+    },
+    {
+      "title": "Idempotent backfill design",
+      "question": "A pipeline fails halfway through Tuesday's batch. How do you re-run it cleanly without duplicating revenue rows?",
+      "hint": "Write deterministically to the partition boundary.",
+      "answer": "Use date-partitioned atomic overwrite (or MERGE keyed by stable event ID) rather than blind append. Stage results in a temp partition, validate row counts and nulls, then swap/publish atomically so re-running Tuesday twice yields the exact same output every time.",
+      "follow": "What if Tuesday contains late-arriving Monday events?",
+      "reply": "Partition by event date (not ingestion date) and reprocess affected business dates atomically via MERGE on event ID, keeping a rolling lookback window."
+    },
+    {
+      "title": "SCD Type 2 vs Type 1",
+      "question": "A customer changed their shipping city from Pune to Delhi. How should a warehouse store it for historical revenue reporting?",
+      "hint": "Ask whether past orders must reflect the old city or the current one.",
+      "answer": "Use SCD Type 2: close the Pune row with `valid_to = change_ts, is_current = false` and insert a new Delhi row with `valid_from = change_ts, is_current = true`. That preserves exact point-in-time joins so historical Pune revenue never silently moves to Delhi after a profile update.",
+      "follow": "When is SCD Type 1 preferable?",
+      "reply": "For typo corrections or non-historical attributes like fixing a misspelled display name where past reports should reflect the corrected value."
+    },
+    {
+      "title": "Spark join skew salting",
+      "question": "99 of 100 Spark executors finish in 10 seconds, while 1 task runs for 20 minutes during a join. Why and how do you fix it?",
+      "hint": "Check for hot keys like `NULL` or a single giant merchant.",
+      "answer": "That is classic key skew—one executor received most rows for a hot key (often `NULL`, guest ID, or a top merchant). First filter/handle NULLs separately or broadcast if the smaller table fits in memory. Otherwise salt the skewed key across K buckets on the large side and replicate matching rows K times on the small side.",
+      "follow": "What is the risk of broadcasting a table without checking size?",
+      "reply": "If the dimension table grows unexpectedly, the driver or executors hit OutOfMemory errors—enforce size guards and monitor table growth."
+    },
+    {
+      "title": "CDC vs nightly batch dump",
+      "question": "Analysts want orders within 2 minutes without hammering production Postgres every minute with SELECT *. What do you use?",
+      "hint": "Read committed changes from the database log.",
+      "answer": "Use log-based Change Data Capture (e.g., Debezium reading Postgres WAL) streaming inserts, updates, and deletes into Kafka and landing into a lakehouse table via idempotent MERGE. It captures deletes cleanly with low overhead on primary queries.",
+      "follow": "What operational risk must you monitor with Postgres logical replication?",
+      "reply": "Replication slot lag—if the CDC consumer stops, Postgres retains old WAL segments and can fill disk completely. Alert tightly on slot lag and disk headroom."
+    },
+    {
+      "title": "Warehouse FinOps quick wins",
+      "question": "Cloud warehouse spend jumped 3× in a quarter with the same headcount. Where do you cut cost first?",
+      "hint": "Measure bytes scanned and idle compute.",
+      "answer": "Rank top 10 queries by bytes scanned: add partition filters and clustering on frequent WHERE columns, switch SELECT * to explicit columns, materialize heavy repeated CTEs/dashboards, and auto-suspend idle compute warehouses quickly with strict timeout limits.",
+      "follow": "How do you stop cost regressions from creeping back?",
+      "reply": "Set per-team query byte caps, run PR checks flagging unpartitioned scans on large tables, and publish a simple weekly top-spenders digest."
     }
   ],
   "DevOps Engineer": [
@@ -547,6 +972,54 @@ window.PRACTICE = {
       "answer": "Check /etc/resolv.conf inside the pod (nameserver IP, ndots:5 search domains), test dig @<coredns-ip> api.stripe.com directly, inspect CoreDNS pod logs/CPU/restarts, and verify NetworkPolicy isn't blocking UDP/TCP port 53.\n\nClassic K8s ndots:5 trap: resolving \"api.stripe.com\" (only 2 dots < 5) tries 4 bogus internal cluster suffixes first (api.stripe.com.default.svc.cluster.local...) — multiplying DNS traffic 5x.",
       "follow": "What if DNS lookups succeed only sometimes with intermittent 5-second timeouts?",
       "reply": "Intermittent exact 5-second timeouts are the classic Linux glibc conntrack UDP race condition. Enable NodeLocal DNSCache, add options single-request-reopen, or use TCP DNS fallback."
+    },
+    {
+      "title": "Zero-downtime Kubernetes deploy",
+      "question": "Every rolling deploy triggers a brief burst of 502 errors even though readiness probes pass. Why and how do you fix it?",
+      "hint": "Trace the race between SIGTERM and kube-proxy/ingress endpoint removal.",
+      "answer": "Pods stop accepting traffic the instant SIGTERM arrives, while load balancers take a second or two to remove their IP from routing. I add a `preStop` sleep (e.g., 5–10s) before shutdown begins, drain active requests gracefully, set `terminationGracePeriodSeconds` comfortably higher, and verify a PodDisruptionBudget.",
+      "follow": "What happens if `terminationGracePeriodSeconds` is shorter than `preStop` + drain?",
+      "reply": "Kubernetes sends SIGKILL mid-flight, cutting active user requests and bringing the 502 burst right back."
+    },
+    {
+      "title": "CrashLoopBackOff triage",
+      "question": "A newly deployed pod is stuck in `CrashLoopBackOff`. Walk through your first 3 diagnostic commands.",
+      "hint": "Check events, exit code, and previous container logs.",
+      "answer": "First `kubectl describe pod` to inspect events and exit reason (`OOMKilled` exit 137 vs app crash exit 1). Second `kubectl logs --previous` to read stdout/stderr right before it died. Third verify ConfigMap/Secret mounts, env vars, and liveness probe timing so a slow startup is not killed prematurely.",
+      "follow": "How do you distinguish startup slowness from a hung app?",
+      "reply": "Use a dedicated `startupProbe` with a generous threshold for cold initialization while keeping `livenessProbe` fast and strict once healthy."
+    },
+    {
+      "title": "Terraform state locking",
+      "question": "Two engineers run `terraform apply` simultaneously on the same environment. What breaks and how do you prevent it?",
+      "hint": "Protect the shared state file with remote locking.",
+      "answer": "Concurrent applies can overwrite state changes, orphan cloud resources, or corrupt drift tracking. I store state in a versioned remote backend with strict locking (e.g., S3 + DynamoDB/native lockfile) and route production applies through serialized CI/CD pipelines after PR plan review.",
+      "follow": "Should you ever manually edit the remote state file?",
+      "reply": "Avoid manual JSON edits; use safe CLI operations like `terraform state mv/rm` or `import` blocks after verifying a backup exists."
+    },
+    {
+      "title": "Symptom-based SLO alerting",
+      "question": "Engineers mute Slack alerts because CPU > 80% pages them at 3 AM when customers see no impact. How do you redesign alerts?",
+      "hint": "Page on user-facing error budget burn, not internal noise.",
+      "answer": "I replace raw CPU alerts with multi-window SLO burn-rate alerts tied to availability and p95 latency. Fast-burn alerts page on-call immediately; slow-burn alerts create next-day tickets. CPU/memory spikes stay on dashboards for diagnosis without waking humans unnecessarily.",
+      "follow": "What must every paging alert include?",
+      "reply": "The exact symptom, affected SLO/service, a link to the relevant dashboard, and the first concrete runbook step—never an unexplained threshold."
+    },
+    {
+      "title": "Multi-stage Docker slimming",
+      "question": "Your Python/Node container image is 1.4 GB, slowing deploys and increasing CVE findings. How do you shrink and harden it?",
+      "hint": "Leave build tools out of the final runtime image.",
+      "answer": "Switch to a multi-stage build: install/compile dependencies in a builder stage, then copy only the runtime artifacts into a minimal base (`slim`, `alpine`, or `distroless`). Run as a non-root user, pin base image digests, and add a `.dockerignore` to exclude tests, docs, and `.git`.",
+      "follow": "What is the main risk when jumping straight to Alpine for Python?",
+      "reply": "Alpine uses musl instead of glibc, so packages lacking musl wheels compile slowly from source or behave subtly differently; Debian-slim is often safer."
+    },
+    {
+      "title": "Backup restore drill",
+      "question": "Your database takes nightly snapshots automatically. Why is that not enough to claim you have disaster recovery?",
+      "hint": "An untested backup is only an assumption.",
+      "answer": "Snapshots can be silently corrupt, missing encryption keys, or take 6 hours to restore when your RTO is 30 minutes. I schedule automated restore drills into an isolated environment, verify row counts and checksums, measure real restore duration (RTO) and data gap (RPO), and keep backups in a separate account/region.",
+      "follow": "What should happen after the drill finds a broken IAM policy?",
+      "reply": "Fix the policy, re-run the restore drill to confirm green, and document the exact verified recovery commands in the runbook."
     }
   ],
   "QA Automation Engineer": [
@@ -612,6 +1085,54 @@ window.PRACTICE = {
       "answer": "Configure Playwright to record rich on-failure-only artifacts: full Trace Viewer zip (DOM snapshots per action, network HAR, console logs, timestamps), screenshot at failure, short video, and backend correlation X-Request-Id. Zero storage bloat on passing tests.\n\nOpening trace.zip shows exact step 14: POST /api/cart returned 403 CORS blocked in CI Linux container because APP_URL env lacked http://. Fixed in 90 seconds.",
       "follow": "What if screenshots alone don't explain why a button stayed disabled?",
       "reply": "Trace Viewer exposes every network response body, React console warning, and disabled button attribute right at the exact millisecond of failure — far clearer than a static screenshot."
+    },
+    {
+      "title": "Replacing fixed sleeps",
+      "question": "A Playwright suite has 60 `waitForTimeout(3000)` calls and still flakes under CI load. How do you fix it?",
+      "hint": "Wait on observable state, not arbitrary wall-clock guesses.",
+      "answer": "Fixed sleeps waste time when apps are fast and fail randomly when CI is slow. I replace them with web-first retrying assertions (`expect(locator).toBeVisible()`) and explicit network/state checks with bounded timeouts, capturing traces on failure so root causes stay visible.",
+      "follow": "When is a short explicit wait actually justified?",
+      "reply": "Almost never in E2E functional checks—only when deliberately testing a real timed behavior like session expiry or debounce delay, preferably with fake timers."
+    },
+    {
+      "title": "Resilient locator strategy",
+      "question": "Tests break every time designers tweak CSS classes like `.btn-primary-v2`. How do you make selectors durable?",
+      "hint": "Target how users and assistive tech identify controls.",
+      "answer": "I prefer semantic accessibility locators (`getByRole('button', { name: 'Submit order' })`, `getByLabel`) that double as accessibility checks. When no semantic name fits, I add explicit `data-testid` attributes kept solely for testing—never fragile deep XPath or styling classes.",
+      "follow": "What bonus bug do role-based locators catch automatically?",
+      "reply": "They immediately fail if a real `<button>` is accidentally swapped for an inaccessible clickable `<div>` with no label or keyboard role."
+    },
+    {
+      "title": "Parallel test data isolation",
+      "question": "Tests pass sequentially but fail when run in 8 parallel workers because they edit the same test user. How do you isolate them?",
+      "hint": "Give every test its own clean world.",
+      "answer": "Stop sharing global seeded accounts across mutating tests. Each test provisions a unique user/entity via a fast API factory using UUID/worker prefixes and cleans up (or uses isolated schemas/transactions). Read-only smoke tests can safely share immutable fixtures.",
+      "follow": "Why create fixtures via API instead of clicking through the login/signup UI every time?",
+      "reply": "API seeding is 10–20× faster and reduces unrelated UI flake, keeping the test focused purely on the single behavior under verification."
+    },
+    {
+      "title": "Boundary value analysis",
+      "question": "A coupon code requires a minimum cart of INR 500 and caps discount at INR 200. Which test cases give maximum coverage with minimal bloat?",
+      "hint": "Hit exact boundaries and one unit on each side.",
+      "answer": "I test INR 499 (rejected), INR 500 (accepted, exact boundary), INR 501 (accepted), a cart hitting discount INR 199, INR 200 (exact cap), INR 250 computed capped to INR 200, plus zero/negative quantity and stacked coupon rules.",
+      "follow": "Why check INR 499 and INR 500 instead of just INR 100 and INR 1,000?",
+      "reply": "Off-by-one bugs (`>` instead of `>=`) slip right past wide interior values and fail exclusively at the exact boundary."
+    },
+    {
+      "title": "IEEE-754 money rounding",
+      "question": "Checkout intermittently shows INR 199.99000000000004 or fails a total equality check by 1 paisa. What tests catch this?",
+      "hint": "Test binary floating-point edge values explicitly.",
+      "answer": "I assert integer-paise arithmetic across repeating decimals (`0.1 + 0.2`), percentages (`19.99 * 100`), split GST lines, and partial refunds so rounded line items always sum cleanly to the invoice total. Any float leakage in UI or API assertions fails immediately.",
+      "follow": "Where should the rounding rule live?",
+      "reply": "In one single authoritative backend pricing function using integer minor units or Decimal; the frontend displays the formatted result without re-calculating totals."
+    },
+    {
+      "title": "Quarantining flaky tests",
+      "question": "One non-critical checkout test flakes 1 in 15 runs and stalls merges for 6 squads. Do you delete it or ignore it?",
+      "hint": "Keep release flow moving without hiding real defects.",
+      "answer": "Never silently delete or blind-retry forever. I quarantine the test into a separate non-blocking CI lane immediately, attach an owner and tracking issue with trace artifacts, reproduce it locally with `--repeat-each`, fix the root race/state bug, and promote it back only after 20+ clean runs.",
+      "follow": "What if the flaky test actually guards payment integrity?",
+      "reply": "Treat it as high priority: inspect the trace immediately because intermittent failures in payments often signal a real concurrency race in production."
     }
   ]
 };
