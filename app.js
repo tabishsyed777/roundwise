@@ -674,6 +674,15 @@
         '</div>' +
       '</div>';
 
+    var checkoutUrl = window.roundwiseCheckout?.(book.name);
+    if (checkoutUrl) {
+      var purchase = document.createElement("a");
+      purchase.className = "btn btn-ink btn-sm";
+      purchase.textContent = "Buy full PDF · $5 USD";
+      purchase.href = checkoutUrl;
+      purchase.rel = "noreferrer noopener";
+      document.querySelector("#bookDialog .modal-actions").appendChild(purchase);
+    }
     document.getElementById("modalPracticeBtn").addEventListener("click", function () {
       closeDialogSmooth(dialog);
       selectPracticeRole(book.name);

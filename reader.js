@@ -1,5 +1,4 @@
 (() => {
- const links = {}; // Add one approved Dodo Payments checkout URL per exact book title.
  const modal = document.createElement('dialog');
  modal.className='reader';
  modal.setAttribute('aria-label','Free book preview');
@@ -27,11 +26,11 @@
  modal.onkeydown=e=>{if(e.target===select)return;if(e.key==='ArrowRight')next.click();if(e.key==='ArrowLeft')prev.click()};
  document.addEventListener('click',async e=>{
    const a=e.target.closest('a[href*="-Preview.pdf"]:not([download])');
-   if(!a||e.ctrlKey||e.metaKey||e.shiftKey||location.protocol==='file:')return;
+   if(!a||a.origin!==location.origin||e.ctrlKey||e.metaKey||e.shiftKey||location.protocol==='file:')return;
    e.preventDefault();
    const title=decodeURIComponent(new URL(a.href).pathname.split('/').pop()).replace('-Preview.pdf','').replace('Full-Stack','Full_Stack').replaceAll('-',' ').replace('_','-');
    get('strong').textContent=title;get('.reader-top a').href=a.href;
-   offer.hidden=true;const pay=links[title];get('.reader-offer a').hidden=!pay;
+   offer.hidden=true;const pay=window.roundwiseCheckout?.(title);get('.reader-offer a').removeAttribute('href');get('.reader-offer a').hidden=!pay;
    if(pay)get('.reader-offer a').href=pay;
    get('.reader-offer span').textContent='100 pages · '+(pay?'Pay with Dodo Payments':'Dodo Payments checkout coming soon');
    canvas.hidden=true;msg.hidden=false;msg.textContent='Opening preview…';prev.disabled=next.disabled=select.disabled=true;select.value=1;
@@ -45,3 +44,4 @@
    }catch(err){if(id===revision)msg.textContent='Download the free PDF above to read these 20 pages. The full book is $5 USD. Checkout coming soon.'}
  });
 })();
+

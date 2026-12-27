@@ -2,10 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Roundwise — Engineering Interview Handbooks</title>
   <meta name="description" content="Ten independent, worked engineering interview handbooks with free 20-page PDF previews and offline practice mode." />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
 
@@ -239,7 +241,7 @@
             <details class="faq-item">
               <summary>Can I buy the complete books?</summary>
               <div class="faq-body">
-                Each complete 100-page book costs $5 USD. Checkout through Dodo Payments is coming soon. The first 20 pages of every book and all 150 practice questions are free.
+                Each complete 100-page book costs $5 USD. <span id="checkout-status">Checkout through Dodo Payments is coming soon.</span> The first 20 pages of every book and all 150 practice questions are free.
               </div>
             </details>
             <details class="faq-item">
@@ -286,7 +288,7 @@
   </dialog>
 
   <!-- Load practice data first as instructed -->
-  <script src="practice.js?v=2"></script>
-  <script src="app.js?v=2"></script><script src="reader.js?v=2"></script>
+  <script src="practice.js?v=3"></script>
+  <script src="checkout.js?v=3"></script><script src="app.js?v=3"></script><script src="reader.js?v=3"></script>
 </body>
 </html>
