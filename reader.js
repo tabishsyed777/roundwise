@@ -1,4 +1,5 @@
 (() => {
+ const previews = new Set(['previews/AI-Engineer-Preview.pdf?v=2', 'previews/Backend-Engineer-Preview.pdf?v=2', 'previews/Data-Engineer-Preview.pdf?v=2', 'previews/Data-Scientist-Preview.pdf?v=2', 'previews/DevOps-Engineer-Preview.pdf?v=2', 'previews/Frontend-Engineer-Preview.pdf?v=2', 'previews/Full-Stack-Engineer-Preview.pdf?v=2', 'previews/Machine-Learning-Engineer-Preview.pdf?v=2', 'previews/QA-Automation-Engineer-Preview.pdf?v=2', 'previews/Software-Development-Engineer-Preview.pdf?v=2'].map(path => new URL(path,location.href).href));
  const modal = document.createElement('dialog');
  modal.className='reader';
  modal.setAttribute('aria-label','Free book preview');
@@ -28,6 +29,7 @@
    const a=e.target.closest('a[href*="-Preview.pdf"]:not([download])');
    if(!a||a.origin!==location.origin||e.ctrlKey||e.metaKey||e.shiftKey||location.protocol==='file:')return;
    e.preventDefault();
+   if(!previews.has(a.href))return;
    const title=decodeURIComponent(new URL(a.href).pathname.split('/').pop()).replace('-Preview.pdf','').replace('Full-Stack','Full_Stack').replaceAll('-',' ').replace('_','-');
    get('strong').textContent=title;get('.reader-top a').href=a.href;
    offer.hidden=true;const pay=window.roundwiseCheckout?.(title);get('.reader-offer a').removeAttribute('href');get('.reader-offer a').hidden=!pay;
@@ -36,9 +38,9 @@
    canvas.hidden=true;msg.hidden=false;msg.textContent='Opening preview…';prev.disabled=next.disabled=select.disabled=true;select.value=1;
    modal.showModal();const id=++revision;
    try{
-    const lib=await import('./lib/pdf.min.mjs');if(id!==revision)return;
-    lib.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.min.mjs',document.baseURI).href;
-    job=lib.getDocument({url:a.href,isEvalSupported:false});const doc=await job.promise;
+    const lib=await import('./lib/pdf.min.mjs?v=6');if(id!==revision)return;
+    lib.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.min.mjs?v=6',document.baseURI).href;
+    job=lib.getDocument({url:a.href,isEvalSupported:false,enableXfa:false,useWasm:false});const doc=await job.promise;
     if(id!==revision)return;if(doc.numPages!==20)throw Error('Unexpected page count');
     pdf=doc;select.disabled=false;show(1);
    }catch(err){if(id===revision)msg.textContent='Download the free PDF above to read these 20 pages. The full book is $5 USD. Checkout coming soon.'}

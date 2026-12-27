@@ -2701,3 +2701,26 @@ dialog.editorial-dialog[open]:not(.is-closing)::backdrop {
 .reader-offer{background:linear-gradient(115deg,#ffd8c0,#eee5ff);justify-content:center;text-align:center;line-height:1.6}
 .reader-offer b{font-size:17px}.reader-offer span{font-size:13px}
 @media(max-width:550px){.reader-top,.reader-bottom,.reader-offer{padding:10px;gap:10px;font-size:12px}.reader-paper{padding:4px}.reader-offer b{font-size:15px}.reader-offer span{font-size:12px}}
+
+/* Edition colors and layout previously set inline */
+[data-edition="01"]{--cover:#0F1D32;--spine:#081220;--foil:#E5C787;--tile-bg:#E9ECEF}
+[data-edition="02"]{--cover:#14382B;--spine:#0C241B;--foil:#E5C787;--tile-bg:#E9EFEA}
+[data-edition="03"]{--cover:#BA4432;--spine:#8F2F21;--foil:#F2DEB3;--tile-bg:#F4E9E5}
+[data-edition="04"]{--cover:#12464D;--spine:#0A2D32;--foil:#E5C787;--tile-bg:#E6EFEF}
+[data-edition="05"]{--cover:#3A213E;--spine:#241327;--foil:#E8CA91;--tile-bg:#EFEAF0}
+[data-edition="06"]{--cover:#6D461A;--spine:#4B2F10;--foil:#F1D499;--tile-bg:#F2ECE1}
+[data-edition="07"]{--cover:#212630;--spine:#13161C;--foil:#DFC287;--tile-bg:#E9EAED}
+[data-edition="08"]{--cover:#173654;--spine:#0E2236;--foil:#E5C787;--tile-bg:#E8EEF3}
+[data-edition="09"]{--cover:#7C2F23;--spine:#541E15;--foil:#EFD39B;--tile-bg:#F2EAE6}
+[data-edition="10"]{--cover:#3A4223;--spine:#242A15;--foil:#E8CA8C;--tile-bg:#ECEFE6}
+.saved-mini-swatch[data-edition],.role-swatch[data-edition]{background:var(--cover)}
+.book-tile[data-open-book]{width:100%}
+[data-layout="0"]{margin:0 0 12px 0;}
+[data-layout="1"]{margin:0 0 10px 0;}
+[data-layout="2"]{margin:0;font-size:13.5px;}
+[data-layout="3"]{margin:0 0 8px 0;}
+[data-layout="4"]{margin:0 0 18px 0;font-size:14px;}
+[data-layout="5"]{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+[data-layout="6"]{margin-top:12px;}
+[data-layout="7"]{display:flex;gap:8px;flex-wrap:wrap;}
+#faq-label{display:block;margin-bottom:14px}

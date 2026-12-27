@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <link rel="icon" href="data:,">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; script-src-attr 'none'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Roundwise — Engineering Interview Handbooks</title>
   <meta name="description" content="Ten independent, worked engineering interview handbooks with free 20-page PDF previews and offline practice mode." />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=a534a9f6cea7" integrity="sha384-7dklInAjrlXpYNt4lxez5VzHuFzu2il+tmvAItyTd/lHr2uX7TWeD4ZG8ukeJCTW" />
 </head>
 <body>
 
@@ -129,7 +130,7 @@
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input type="search" id="searchInput" class="search-input" placeholder="Search roles or topics" aria-label="Search handbooks" />
+            <input type="search" id="searchInput" maxlength="120" class="search-input" placeholder="Search roles or topics" aria-label="Search handbooks" />
           </div>
         </div>
 
@@ -224,7 +225,7 @@
         </div>
 
         <div>
-          <span class="mono-kicker" style="display:block;margin-bottom:14px;">Frequently Asked</span>
+          <span class="mono-kicker" id="faq-label">Frequently Asked</span>
           <div class="faq-list">
             <details class="faq-item" open>
               <summary>Where are my saved books?</summary>
@@ -288,7 +289,7 @@
   </dialog>
 
   <!-- Load practice data first as instructed -->
-  <script src="practice.js?v=3"></script>
-  <script src="checkout.js?v=3"></script><script src="app.js?v=3"></script><script src="reader.js?v=3"></script>
+  <script src="practice.js?v=9f1863f48854" integrity="sha384-67eEEEZ3Jon/AG27cdKdXhsfTKcLQ8HEbwEo2Af+OgrBzNTqrk8X71HIW1WZWVK3"></script>
+  <script src="checkout.js?v=dfee0106d13f" integrity="sha384-Fc6KBxCATuM74wYvmm9pnmB7Na02pxvvhmw6ZmhTy1kt6Wa1UAeakZizNDQ2NOvb"></script><script src="app.js?v=272c15287216" integrity="sha384-BXR6dN8gjvPY5vl+/qfsiNcwvbUG5E+8o2fVbrBl7QuWNRjSpHC0e0z6+HOwXHBn"></script><script src="reader.js?v=3095435cf945" integrity="sha384-4LDzGPiU8UWsui7EaCO78ZdxWfFAoy1uJGBM6qW945O2RTXS8UeCI4qRYZYimx3S"></script>
 </body>
 </html>

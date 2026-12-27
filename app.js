@@ -379,7 +379,7 @@
     var cls = "hardback" + (variant ? " " + variant : "");
     var titleLines = escapeHtml(book.name);
     return (
-      '<div class="' + cls + '" style="--cover:' + book.cover + ';--spine:' + book.spine + ';--foil:' + book.foil + ';">' +
+      '<div class="' + cls + '" data-edition="' + book.vol + '" >' +
         '<div class="hb-spine" aria-hidden="true">' +
           '<span class="hb-spine-num">' + book.vol + '</span>' +
           '<span class="hb-spine-title">' + escapeHtml(book.short) + '</span>' +
@@ -423,8 +423,8 @@
   function loadSaved() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
-      var arr = raw ? JSON.parse(raw) : [];
-      return Array.isArray(arr) ? arr : [];
+      var arr = raw && raw.length < 4096 ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? [...new Set(arr.filter(name => BOOKS.some(b => b.name === name)))] : [];
     } catch (e) {
       return [];
     }
@@ -557,7 +557,7 @@
     if (!list.length) {
       grid.innerHTML =
         '<div class="empty-state">' +
-          '<p style="margin:0 0 12px 0;">No handbooks match “' + escapeHtml(state.query) + '”.</p>' +
+          '<p data-layout="0">No handbooks match “' + escapeHtml(state.query) + '”.</p>' +
           '<button type="button" class="btn btn-outline btn-sm" id="clearSearchBtn">Reset filters</button>' +
         '</div>';
       var clr = document.getElementById("clearSearchBtn");
@@ -577,7 +577,7 @@
       var saved = isSaved(b.name);
       return (
         '<article class="book-tile-wrap">' +
-          '<div class="book-stage" style="--tile-bg:' + b.tileBg + ';">' +
+          '<div class="book-stage" data-edition="' + b.vol + '" >' +
             '<button type="button" class="book-tile" data-open-book="' + escapeHtml(b.name) + '" aria-label="Open ' + escapeHtml(b.name) + ' handbook details">' +
               renderHardback(b, "is-shelf") +
             '</button>' +
@@ -585,7 +585,7 @@
               bookmarkSvg(saved) +
             '</button>' +
           '</div>' +
-          '<button type="button" class="book-tile" data-open-book="' + escapeHtml(b.name) + '" style="width:100%;">' +
+          '<button type="button" class="book-tile" data-open-book="' + escapeHtml(b.name) + '">' +
             '<div class="tile-meta">' +
               '<div class="tile-kicker"><span>No. ' + b.vol + ' · ' + escapeHtml(b.catLabel) + '</span><span>Full book · $5</span></div>' +
               '<h3 class="tile-title">' + escapeHtml(b.name) + '</h3>' +
@@ -722,8 +722,8 @@
     if (!state.saved.length) {
       body.innerHTML =
         '<div class="empty-state">' +
-          '<p style="margin:0 0 10px 0;"><strong>No handbooks saved yet.</strong></p>' +
-          '<p style="margin:0;font-size:13.5px;">Tap the bookmark icon on any handbook to keep it handy inside this browser.</p>' +
+          '<p data-layout="1"><strong>No handbooks saved yet.</strong></p>' +
+          '<p data-layout="2">Tap the bookmark icon on any handbook to keep it handy inside this browser.</p>' +
         '</div>';
       return;
     }
@@ -733,7 +733,7 @@
       return (
         '<div class="saved-row">' +
           '<div class="saved-row-left">' +
-            '<span class="saved-mini-swatch" style="background:' + b.cover + ';" aria-hidden="true"></span>' +
+            '<span class="saved-mini-swatch" data-edition="' + b.vol + '"  aria-hidden="true"></span>' +
             '<div>' +
               '<h3 class="saved-row-title">' + escapeHtml(b.name) + '</h3>' +
               '<p class="saved-row-sub">No. ' + b.vol + ' · ' + escapeHtml(b.catLabel) + '</p>' +
@@ -782,8 +782,15 @@
   function loadProgress() {
     try {
       var raw = localStorage.getItem(PROGRESS_KEY);
-      var obj = raw ? JSON.parse(raw) : {};
-      return (obj && typeof obj === "object" && !Array.isArray(obj)) ? obj : {};
+      var obj = raw && raw.length < 65536 ? JSON.parse(raw) : {};
+      var clean = {};
+      for (const {name} of BOOKS) {
+        if (Array.isArray(obj?.[name])) {
+          const valid = new Set((window.PRACTICE?.[name] || []).map(q => q.title));
+          clean[name] = [...new Set(obj[name].filter(t => valid.has(t)))];
+        }
+      }
+      return clean;
     } catch (e) {
       return {};
     }
@@ -906,7 +913,7 @@
       return (
         '<button type="button" class="role-chip' + (active ? " is-active" : "") + '" data-practice-role="' + escapeHtml(b.name) + '">' +
           '<span class="role-chip-left">' +
-            '<span class="role-swatch" style="background:' + b.cover + ';" aria-hidden="true"></span>' +
+            '<span class="role-swatch" data-edition="' + b.vol + '"  aria-hidden="true"></span>' +
             '<span>' + escapeHtml(b.name) + '</span>' +
           '</span>' +
           '<span class="role-chip-count' + (allDone ? " is-done" : "") + '">' + (cnt ? (dCnt + "/" + cnt) : "–") + '</span>' +
@@ -943,8 +950,8 @@
     if (!items.length) {
       card.innerHTML =
         '<div class="practice-empty">' +
-          '<p style="margin:0 0 8px 0;"><strong>No practice items loaded for ' + escapeHtml(state.practiceRole) + '.</strong></p>' +
-          '<p style="margin:0 0 18px 0;font-size:14px;">Place <code>practice.js</code> beside <code>index.html</code> to unlock interactive drills, or open the free PDF preview below.</p>' +
+          '<p data-layout="3"><strong>No practice items loaded for ' + escapeHtml(state.practiceRole) + '.</strong></p>' +
+          '<p data-layout="4">Place <code>practice.js</code> beside <code>index.html</code> to unlock interactive drills, or open the free PDF preview below.</p>' +
           '<a class="btn btn-ink btn-sm" href="' + escapeHtml(book.pdf) + '" target="_blank" rel="noopener">Read 20 free pages</a>' +
         '</div>';
       return;
@@ -974,10 +981,10 @@
     var html =
       '<div class="practice-card-top">' +
         '<span class="practice-badge">' +
-          '<span class="role-swatch" style="background:' + book.cover + ';" aria-hidden="true"></span>' +
+          '<span class="role-swatch" data-edition="' + book.vol + '"  aria-hidden="true"></span>' +
           escapeHtml(book.name) +
         '</span>' +
-        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+        '<div data-layout="5">' +
           '<div class="practice-timer-bar' + (state.timerRunning ? " is-running" : "") + (state.timerLeft > 0 && state.timerLeft <= 30 ? " is-urgent" : "") + '" id="practiceTimerBar" aria-label="3 minute practice timer">' +
             '<span class="timer-readout" id="timerReadout">' + formatTimer(state.timerLeft) + '</span>' +
             '<button type="button" class="timer-btn" id="timerToggleBtn">' + (state.timerRunning ? "Pause" : "Start") + '</button>' +
@@ -1034,14 +1041,14 @@
           (item.reply
             ? (state.revealReply
                 ? '<div class="practice-reply"><div class="practice-panel-label">Follow-up answer</div><p>' + escapeHtml(item.reply) + '</p></div>'
-                : '<div style="margin-top:12px;"><button type="button" class="btn btn-vermilion btn-sm" id="toggleReplyBtn">Reveal follow-up answer</button></div>')
+                : '<div data-layout="6"><button type="button" class="btn btn-vermilion btn-sm" id="toggleReplyBtn">Reveal follow-up answer</button></div>')
             : '') +
         '</div>';
     }
 
     html +=
       '<div class="practice-footer-nav">' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+        '<div data-layout="7">' +
           '<button type="button" class="btn btn-outline btn-sm" id="prevQBtn">Previous</button>' +
           '<button type="button" class="btn btn-outline btn-sm" id="nextQBtn">Next question</button>' +
           '<button type="button" class="btn btn-outline btn-sm" id="randomQBtn">Shuffle</button>' +
