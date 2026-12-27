@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Roundwise — Engineering Interview Handbooks</title>
+  <meta name="description" content="Ten independent, worked engineering interview handbooks with free 20-page PDF previews and offline practice mode." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="#top" class="brand" aria-label="Roundwise home">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="4" y="6" width="21" height="5.5" rx="1.4" fill="#D13B27" />
+          <rect x="7" y="13.2" width="21" height="5.5" rx="1.4" fill="#AE2C1B" />
+          <rect x="4" y="20.4" width="21" height="5.5" rx="1.4" fill="#D13B27" />
+          <rect x="6.5" y="7.8" width="14" height="1.2" rx="0.6" fill="#FAF7F2" opacity="0.65" />
+          <rect x="9.5" y="15" width="14" height="1.2" rx="0.6" fill="#FAF7F2" opacity="0.55" />
+          <rect x="6.5" y="22.2" width="14" height="1.2" rx="0.6" fill="#FAF7F2" opacity="0.65" />
+        </svg>
+        <span class="brand-word">Roundwise</span>
+      </a>
+
+      <nav id="mainMenu" class="main-nav" aria-label="Primary">
+        <a href="#handbooks">Handbooks</a>
+        <a href="#practice">Practice</a>
+        <a href="#about">About</a>
+      </nav>
+
+      <button type="button" class="saved-btn" id="openSavedBtn" aria-label="Open saved handbooks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span class="saved-label">Saved</span>
+        <span class="saved-count" id="savedCount">0</span>
+      </button>
+      <button class="menu-toggle" aria-label="Navigation" aria-controls="mainMenu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Spacious Split Hero -->
+    <section class="hero" aria-labelledby="heroHeading">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="hero-eyebrow">
+            <span class="ornament-line" aria-hidden="true"></span>
+            <span class="mono-kicker">Engineering Interview Series</span>
+          </div>
+          <h1 class="hero-title" id="heroHeading">
+            Know how to
+            <em>answer.</em>
+          </h1>
+          <p class="hero-lead">
+            Practise real engineering decisions across ten roles. Work through each question, then see how to explain your answer.
+          </p>
+          <div class="hero-actions">
+            <a href="#handbooks" class="btn btn-ink">
+              Browse handbooks
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+            <button type="button" class="btn btn-outline" id="tryQuestionBtn">
+              Try a question
+            </button>
+          </div>
+          <div class="hero-meta-note" aria-label="Series details">
+            <span><i></i>10 handbooks</span>
+            <span><i></i>20 free pages each</span>
+            <span><i></i>85 questions</span>
+          </div>
+        </div>
+
+        <!-- Tactile 3-Book Fan (No Enclosing Panel) -->
+        <div class="hero-stage" aria-label="Featured handbooks carousel">
+          <div class="book-fan" id="heroFan" role="region" aria-live="polite"></div>
+          <div class="fan-controls">
+            <button type="button" class="fan-arrow" id="fanPrev" aria-label="Previous featured handbook">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <span class="fan-counter" id="fanCounter">01 / 10</span>
+            <button type="button" class="fan-arrow" id="fanNext" aria-label="Next featured handbook">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+          <div class="fan-caption" id="fanCaption">Click any cover to inspect syllabus &amp; free PDF preview</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- The Collection -->
+    <section class="section" id="handbooks" aria-labelledby="collectionHeading">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="mono-kicker">Complete Catalogue · 10 Editions</span>
+            <h2 class="section-title" id="collectionHeading">The collection</h2>
+          </div>
+          <p class="section-note">
+            Choose your role to explore the syllabus, practise a question or read the first 20 pages for free.
+          </p>
+        </div>
+
+        <div class="toolbar">
+          <div class="filter-group" role="tablist" aria-label="Filter handbooks by category" id="categoryFilters">
+            <button type="button" class="filter-pill is-active" data-cat="all" role="tab" aria-selected="true">All (10)</button>
+            <button type="button" class="filter-pill" data-cat="ai-data" role="tab" aria-selected="false">AI &amp; Data</button>
+            <button type="button" class="filter-pill" data-cat="web-systems" role="tab" aria-selected="false">Web &amp; Systems</button>
+            <button type="button" class="filter-pill" data-cat="infra-qa" role="tab" aria-selected="false">Infra &amp; QA</button>
+          </div>
+
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="searchInput" class="search-input" placeholder="Search roles or topics" aria-label="Search handbooks" />
+          </div>
+        </div>
+
+        <div class="book-grid" id="bookGrid"></div>
+      </div>
+    </section>
+
+    <!-- Practice Studio -->
+    <section class="section practice-section" id="practice" aria-labelledby="practiceHeading">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="mono-kicker">85 questions · 10 roles</span>
+            <h2 class="section-title" id="practiceHeading">Practice a question</h2>
+          </div>
+          <p class="section-note">
+            Say your answer aloud before revealing the solution. Then try the follow-up with one detail changed.
+          </p>
+        </div>
+
+        <div class="practice-shell">
+          <aside class="practice-sidebar" aria-label="Choose role for practice">
+            <label for="roleSelect" class="practice-label">Select handbook</label>
+            <select id="roleSelect" class="practice-select"></select>
+            <div class="practice-role-list" id="roleList"></div>
+          </aside>
+
+          <div class="practice-card" id="practiceCard" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial About & FAQ -->
+    <section class="section" id="about" aria-labelledby="aboutHeading">
+      <div class="wrap about-grid">
+        <div class="about-copy">
+          <span class="mono-kicker">Editorial Note</span>
+          <h2 class="section-title" id="aboutHeading">Think out loud.</h2>
+          <p>
+            What happens if a payment succeeds but the server crashes before it saves the receipt? A good interview answer starts with a question like that.
+          </p>
+          <p>
+            Roundwise is an independent collection for engineering interviews. Each book gives you a chance to make a decision, explain it and see how your reasoning holds up when the situation changes.
+          </p>
+          <div class="about-pillars">
+            <div class="pillar">
+              <h3>Worked examples</h3>
+              <p>Exact numbers, schemas, complexity bounds, and edge cases spelled out step by step.</p>
+            </div>
+            <div class="pillar">
+              <h3>Follow-up ready</h3>
+              <p>A second question changes one constraint and asks you to adapt.</p>
+            </div>
+            <div class="pillar">
+              <h3>20 free pages</h3>
+              <p>Read or download the opening preview PDF for every role directly in your browser.</p>
+            </div>
+            <div class="pillar">
+              <h3>Saved locally</h3>
+              <p>Bookmarks stay strictly inside your own browser storage for offline study.</p>
+            </div>
+          </div>
+
+          <div class="maker-signature" aria-label="Creator credit">
+            <span class="maker-ornament" aria-hidden="true"></span>
+            <div class="maker-meta">
+              <p class="maker-credit">Made by <strong>Tabish Syed</strong></p>
+              <a class="maker-email" href="mailto:tabishsyed05@gmail.com">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                </svg>
+                <span>tabishsyed05@gmail.com</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <span class="mono-kicker" style="display:block;margin-bottom:14px;">Frequently Asked</span>
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>Where are my saved books?</summary>
+              <div class="faq-body">
+                Select Saved at the top of the page. Bookmarks stay in this browser on this device. Clearing site data removes them. Download the PDF previews to read offline.
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>How are the ten handbooks different from each other?</summary>
+              <div class="faq-body">
+                Each edition models that role’s actual daily bottlenecks—from delayed-label fraud ranking in ML Engineer and race-safe search UI in Frontend Engineer to WAL CDC pipelines in Data Engineer and flaky E2E quarantine in QA Automation.
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Can I buy the complete books?</summary>
+              <div class="faq-body">
+                Each complete 100-page book costs $5 USD. Checkout through Dodo Payments is coming soon. The first 20 pages of every book and all 85 practice questions are free.
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>How should I use the practice mode effectively?</summary>
+              <div class="faq-body">
+                Pick your target role, set a 3-minute timer, and speak your reasoning aloud before clicking <em>Reveal answer</em>. Then try the follow-up before revealing its answer.
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p class="footer-note">
+        <strong>Roundwise</strong> · Independent engineering interview handbooks. No employer endorsement or affiliation implied. All bookmarks remain local to this browser.
+      </p>
+      <div class="footer-links">
+        <a href="#handbooks">Catalogue</a>
+        <a href="#practice">Practice</a>
+        <a href="#about">About</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Book Detail Dialog -->
+  <dialog class="editorial-dialog" id="bookDialog" aria-labelledby="bookModalTitle">
+    <div class="dialog-head">
+      <span class="mono-kicker" id="bookModalKicker">Handbook Detail</span>
+      <button type="button" class="dialog-close" id="closeBookDialog" aria-label="Close handbook detail">&times;</button>
+    </div>
+    <div class="dialog-body" id="bookDialogBody"></div>
+  </dialog>
+
+  <!-- Saved Handbooks Dialog -->
+  <dialog class="editorial-dialog saved-dialog" id="savedDialog" aria-labelledby="savedDialogTitle">
+    <div class="dialog-head">
+      <span class="mono-kicker" id="savedDialogTitle">Saved Handbooks</span>
+      <button type="button" class="dialog-close" id="closeSavedDialog" aria-label="Close saved handbooks">&times;</button>
+    </div>
+    <div class="dialog-body" id="savedDialogBody"></div>
+  </dialog>
+
+  <!-- Load practice data first as instructed -->
+  <script src="practice.js"></script>
+  <script src="app.js"></script><script src="reader.js"></script>
+</body>
+</html>
